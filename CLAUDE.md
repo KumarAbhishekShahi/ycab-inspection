@@ -34,4 +34,4 @@ spec → plan (inside spec) → tasks (inside spec) → implement → verify →
 acceptance criteria · `/handoff` update STATE.md before ending the session.
 
 ## Local run
-`docker compose up -d` → http://localhost:8080 · health: /health.php?key=local-health-key
+`docker compose up -d` → http://localhost:8090 · health: /health.php?key=local-health-key

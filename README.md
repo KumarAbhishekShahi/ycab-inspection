@@ -103,8 +103,8 @@ docker compose exec app php scripts/create_user.php --name="Your Name" --email=y
 
 | Open | URL |
 |---|---|
-| App | http://localhost:8080 |
-| Health check | http://localhost:8080/health.php?key=local-health-key |
+| App | http://localhost:8090 |
+| Health check | http://localhost:8090/health.php?key=local-health-key |
 | phpMyAdmin (user `ycab` / pass `ycab`) | http://localhost:8081 |
 
 Stop: `docker compose down` (data kept) · Reset DB: `docker compose down -v` then migrate again.
@@ -118,12 +118,12 @@ Stop: `docker compose down` (data kept) · Reset DB: `docker compose down -v` th
 3. `cp config.sample.php config.php`, then set `'host' => '127.0.0.1'`.
 4. `php scripts/migrate.php`
 5. `php scripts/create_user.php --name="Your Name" --email=you@example.com --role=admin`
-6. `php -S localhost:8080 -t public` → http://localhost:8080
+6. `php -S localhost:8090 -t public` → http://localhost:8090
 
 (`.htaccess` rules don't apply with `php -S`; test those on Docker or staging.)
 
 ### Test on your phone
-Phone and laptop on the same Wi-Fi → open `http://<laptop-LAN-IP>:8080`. Location (F02) and the
+Phone and laptop on the same Wi-Fi → open `http://<laptop-LAN-IP>:8090`. Location (F02) and the
 camera need **HTTPS** on phones; for those features test on the production/staging subdomain, or use
 Chrome DevTools → *Sensors* to fake a location on the laptop.
 
@@ -138,7 +138,7 @@ Use **fake data only** (e.g. "Test Client", 9999999999, PIN 122002).
    docker compose exec app sh -c "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l | grep -v 'No syntax errors' || true"
    docker compose exec app php scripts/migrate.php     # must say "Nothing to apply" or apply only your new file
    ```
-2. **Health:** http://localhost:8080/health.php?key=local-health-key → "All checks passed".
+2. **Health:** http://localhost:8090/health.php?key=local-health-key → "All checks passed".
 3. **Feature tests:** walk the "Test" section of the spec you changed, plus the smoke list in
    `docs/testing/test-plan.md`. Use Chrome DevTools device mode (iPhone SE, 375 px).
 4. **Security spot-checks:** `/health.php` without key → 404; logged-out access to any page → login
@@ -310,5 +310,5 @@ Inspection data is personal data of high-net-worth customers (addresses, phone n
 | Deploy button greyed out | The repo has uncommitted changes on the server, or `.cpanel.yml` is missing. Never edit files in `~/repositories/…` by hand |
 | `Permission denied (publickey)` on clone | Deploy key not added on GitHub, or `~/.ssh/config` doesn't point to it (§5.3) |
 | Uploads fail on production only | Raise limits in MultiPHP INI Editor (§5.1); compare with the health page |
-| Docker: port 8080 in use | Change `"8080:80"` in `docker-compose.yml` |
+| Docker: port 8090 in use | Change `"8090:80"` in `docker-compose.yml` |
 | CI fails on migrations | Your new SQL has an error; run it locally first (§4) |

@@ -1,4 +1,4 @@
-# Local development: docker compose up -d   →  app http://localhost:8080 · phpMyAdmin http://localhost:8081
+# Local development: docker compose up -d   →  app http://localhost:8090 · phpMyAdmin http://localhost:8081
 services:
   app:
     build: ./docker

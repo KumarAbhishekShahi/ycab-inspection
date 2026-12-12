@@ -4,7 +4,7 @@
 // Defaults below match the local Docker setup in docker-compose.yml.
 return [
     'app_env'   => 'local',                 // 'local' or 'production'
-    'base_url'  => 'http://localhost:8080', // prod: https://inspect.thefinalleap.top
+    'base_url'  => 'http://localhost:8090', // prod: https://inspect.thefinalleap.top
 
     'db' => [
         'host' => 'db',          // Docker service name; prod usually 'localhost'
