@@ -1,0 +1,25 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Force HTTPS everywhere except local development
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Deny dotfiles (.env, .git, .htaccess) and backup/source files
+<FilesMatch "(^\.|\.(sql|md|bak|log|ini|sh|yml|yaml)$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
+  # Enable after HTTPS is verified on production:
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

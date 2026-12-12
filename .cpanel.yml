@@ -1,0 +1,16 @@
+---
+# cPanel » Git Version Control » Manage » Pull or Deploy » "Deploy HEAD Commit" runs these tasks.
+# Copies code into the app root. NEVER touches config.php or existing storage files.
+# If $HOME is not set on your host, replace it with /home/<cpanel-username>.
+deployment:
+  tasks:
+    - export APPPATH=$HOME/ycab
+    - /bin/mkdir -p $APPPATH
+    - /bin/cp -R app $APPPATH/
+    - /bin/cp -R public $APPPATH/
+    - /bin/cp -R db $APPPATH/
+    - /bin/cp -R scripts $APPPATH/
+    - /bin/cp config.sample.php $APPPATH/
+    - /bin/sh -c "if [ -d vendor ]; then /bin/cp -R vendor $APPPATH/; fi"
+    - /bin/mkdir -p $APPPATH/storage/photos $APPPATH/storage/pdf $APPPATH/storage/logs
+    - /bin/cp storage/.htaccess $APPPATH/storage/.htaccess

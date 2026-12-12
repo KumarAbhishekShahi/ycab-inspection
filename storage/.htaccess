@@ -1,0 +1,2 @@
+# Safety net: uploads and PDFs are served only through auth-checked PHP scripts.
+Require all denied

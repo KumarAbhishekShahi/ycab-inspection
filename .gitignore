@@ -1,0 +1,26 @@
+# Secrets and environment
+config.php
+.env
+*.local.php
+
+# Runtime data (uploads, PDFs, logs) — never commit customer data
+storage/*
+!storage/.gitkeep
+!storage/.htaccess
+
+# Real client reports / photos (HNI personal data). Keep them outside the repo.
+*.pdf
+*.PDF
+/private/
+/samples/
+/client-data/
+
+# graphify: commit the report + graph (saves tokens for every session), ignore its cache
+graphify-out/cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

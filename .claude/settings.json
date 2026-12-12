@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./vendor/**)",
+      "Read(./storage/**)",
+      "Read(./graphify-out/graph.json)",
+      "Read(./graphify-out/cache/**)",
+      "Read(./**/*.pdf)",
+      "Read(./config.php)",
+      "Read(./.env)"
+    ]
+  }
+}
