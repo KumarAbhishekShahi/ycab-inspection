@@ -78,6 +78,12 @@ function photos_load(int $inspectionId): array
 /** Labels of the categories that still block final submit (F05 calls this). */
 function photos_missing(int $inspectionId): array
 {
+    // CR-0002: a remote inspection has only the customer's photos, so no engineer photos are required.
+    $stmt = db()->prepare('SELECT source FROM inspections WHERE id = ?');
+    $stmt->execute([$inspectionId]);
+    if ($stmt->fetchColumn() === 'remote') {
+        return [];
+    }
     $photos = photos_load($inspectionId);
     $missing = [];
     foreach (PHOTO_REQUIRED as $category) {

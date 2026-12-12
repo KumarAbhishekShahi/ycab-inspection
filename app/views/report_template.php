@@ -48,6 +48,7 @@ $footer = '<div class="footer">Yogan Solutions Pvt. Ltd. &middot; +91-124-437379
   .report .brand { font-weight: bold; font-size: 12pt; }
   .report h1 { font-size: 12.5pt; margin: 0; text-align: right; }
   .report h2 { font-size: 10.5pt; margin: 10pt 0 4pt; border-bottom: 0.5pt solid #cbd5e1; }
+  .report .remote { font-style: italic; margin-bottom: 4pt; }
   .report .client { font-size: 11.5pt; font-weight: bold; }
   .report .right { text-align: right; }
   .report .label { color: #6b7280; }
@@ -82,6 +83,10 @@ $footer = '<div class="footer">Yogan Solutions Pvt. Ltd. &middot; +91-124-437379
       <td><h1>Inspection Report – YOGa Clean Air Bubble (Y-CAB)</h1></td>
     </tr>
   </table>
+
+  <?php if ($data['remote']): ?>
+    <div class="remote">Remote inspection based on customer-supplied information</div>
+  <?php endif; ?>
 
   <table>
     <tr>

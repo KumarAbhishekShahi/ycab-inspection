@@ -2,6 +2,14 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — F08: Remote self-survey (CR-0002)
+- `/check` is now a step-by-step survey: property details, up to 10 rooms, guided photos, "I prefer a physical
+  inspection", missing-answer list before sending, autosave, personal links resume.
+- Outcomes: Visit (client / insufficient / technical), Staff review, Remote OK (set by staff until F18).
+- Drafts are pre-filled with estimated materials and marked remote or onsite; remote reports carry a remote line
+  and need no engineer photos.
+- Migration `003_selfsurvey.sql` (run before using the new code). Consent text version `2026-12-v2`.
+
 ## 2026-12-12 — F08: Public pre-check link + visit triage (CR-0001 approved)
 - `/check` (no login) and single-use `/check/<token>` links, up to 4 photos, consent, spam limits.
 - Staff Pre-checks list/detail: suggested decision with reasons, override with note, convert to draft inspection,

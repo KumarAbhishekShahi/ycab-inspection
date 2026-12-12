@@ -1,6 +1,6 @@
 # F18 — AI photo check (free vision LLM, fake provider first)
 
-Status: Spec (approve CR-0002 first) · Phase: 2 (with F08) · Effort: 3–4 d · Depends on: F08, F04
+Status: Approved (build after the F08 CR-0002 changes) · Phase: 2 (with F08) · Effort: 3–4 d · Depends on: F08, F04
 Source: `docs/specs/changes/CR-0002-remote-self-survey-and-ai-photo-check.md`
 
 ## Why
@@ -112,7 +112,7 @@ staff_flag_wrong, created_at.
 ## Files touched
 `app/ai/*` `scripts/ai_worker.php` `public/api/ai_check.php` `public/assets/check.js`
 `public/precheck.php` (staff view) `app/prechecks.php` (rule 3 + summary) `app/options.php`
-(`ai_verdict`, issue labels/tips) `config.sample.php` (`ai.*`) `db/migrations/00N_ai_checks.sql`
+(`ai_verdict`, issue labels/tips) `config.sample.php` (`ai.*`) `db/migrations/004_ai_checks.sql`
 `tests/fixtures/ai_fake_map.json` `docs/decisions/ADR-0007-ai-provider.md`
 
 ## Test

@@ -80,7 +80,7 @@ return [
 
     'roles' => ['admin' => 'Admin', 'engineer' => 'Engineer', 'office' => 'Office'],
 
-    // F08 public pre-check (CR-0001)
+    // F08 remote self-survey (CR-0002)
     'pc_role' => ['owner' => 'Owner', 'family' => 'Family member', 'staff' => 'Staff (house manager, PA)', 'office_admin' => 'Office admin'],
     'pc_property_type' => [
         'apartment'     => 'Apartment (high-rise)',
@@ -89,10 +89,18 @@ return [
         'farmhouse'     => 'Farmhouse',
         'office'        => 'Office',
     ],
-    'pc_rooms' => ['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10+'],
-    'pc_area_band' => ['lt1000' => 'Under 1,000 sq ft', '1000_2000' => '1,000–2,000 sq ft', '2000_4000' => '2,000–4,000 sq ft',
-        'gt4000' => '4,000+ sq ft', 'unknown' => "Don't know"],
-    'pc_vent_point' => [
+    'pc_building_age' => ['old' => 'Old', 'modern' => 'Modern (under 10 years)', 'unknown' => "Don't know"],
+    'pc_site_status'  => ['living' => 'Living', 'renovation' => 'Under renovation', 'construction' => 'Under construction', 'unknown' => "Don't know"],
+    'pc_building'     => ['interconnected' => 'Interconnected', 'independent' => 'Independent floor', 'unknown' => "Don't know"],
+    'pc_ac'           => ['split' => 'Split / window AC', 'central' => 'Central / VRV with ducts', 'unknown' => "Don't know"],
+    'pc_fresh_air'    => ['none' => 'None', 'exhaust' => 'Exhaust fan', 'tfa' => 'TFA', 'unknown' => "Don't know"],
+    'pc_dampness'     => ['none' => 'None', 'moderate' => 'Some', 'bad' => 'A lot', 'unknown' => "Don't know"],
+    'pc_gaps'         => ['none' => 'No', 'few' => 'Some', 'many' => 'Many', 'unknown' => "Don't know"],
+    'pc_outside'      => ['exhaust' => 'Kitchen exhaust', 'dg' => 'DG set', 'garbage' => 'Garbage', 'traffic' => 'Heavy traffic',
+        'none' => 'None of these', 'unknown' => "Don't know"],                                    // several can be chosen
+    'pc_permission'   => ['not_needed' => 'Not needed', 'have' => 'We have it', 'need_check' => 'Need to check', 'unknown' => "Don't know"],
+    'pc_rooms'        => ['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10'],
+    'pc_vent_point'   => [
         'openable' => 'Openable window',
         'fixed'    => 'Fixed glass',
         'grill'    => 'Grill or ventilator',
@@ -100,12 +108,23 @@ return [
         'wall'     => 'Only an outside wall',
         'unknown'  => "Don't know",
     ],
-    'pc_glass'      => ['normal' => 'Normal', 'toughened' => 'Toughened', 'unknown' => "Don't know"],
-    'pc_yes_no_dk'  => ['yes' => 'Yes', 'no' => 'No', 'unknown' => "Don't know"],
-    'pc_ac'         => ['split' => 'Split / window AC', 'central' => 'Central / VRV with ducts', 'unknown' => "Don't know"],
-    'pc_permission' => ['not_needed' => 'Not needed', 'have' => 'We have it', 'need_check' => 'Need to check', 'unknown' => "Don't know"],
-    'pc_photo_slot' => ['window_inside' => 'Window / balcony from inside', 'outside_view' => 'View outside from it',
-        'socket' => 'Nearest power socket', 'floor_plan' => 'Floor plan (photo or screenshot)'],
-    'pc_decision'   => ['remote_quote' => 'Remote quote possible', 'video_call' => 'Video call first', 'site_visit' => 'Site visit required'],
+    'pc_glass'        => ['normal' => 'Normal', 'toughened' => 'Toughened', 'unknown' => "Don't know"],
+    'pc_yes_no_dk'    => ['yes' => 'Yes', 'no' => 'No', 'unknown' => "Don't know"],
+    'pc_socket'       => ['lt2' => 'Under 2 m', '2to5' => '2 to 5 m', 'gt5' => 'Over 5 m', 'unknown' => "Don't know"],
+    'pc_photo_slot'   => [
+        'window_inside' => 'Window / balcony from inside',
+        'outside_view'  => 'View outside from it',
+        'socket'        => 'Nearest power socket',
+        'measure'       => 'Opening with a measuring tape',
+        'facade'        => 'Building front where the unit would show',
+        'floor_plan'    => 'Floor plan (photo or screenshot)',
+    ],
+    'pc_outcome'      => [
+        'visit_client'       => 'Visit: client requested',
+        'visit_insufficient' => 'Visit: information insufficient',
+        'visit_technical'    => 'Visit: technical',
+        'staff_review'       => 'Staff review',
+        'remote_ok'          => 'Remote OK',
+    ],
     'pc_status'     => ['new' => 'New', 'reviewed' => 'Reviewed', 'converted' => 'Converted', 'closed' => 'Closed'],
 ];

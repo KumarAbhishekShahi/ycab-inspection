@@ -1,11 +1,164 @@
-// F08: resize photos on the phone and upload them one at a time, progress dots, single send.
+// F08: one section per screen, rooms, autosave, and photos resized on the phone and uploaded one at a time.
 (function () {
+  var STORE = 'ycab-selfsurvey:';
   var form = document.getElementById('precheck');
-  if (!form) return;
+  if (!form) {
+    // Thank-you page: the answers have been sent, so forget the copy kept in this browser.
+    try {
+      Object.keys(localStorage).forEach(function (key) {
+        if (key.indexOf(STORE) === 0) localStorage.removeItem(key);
+      });
+    } catch (error) { /* storage blocked */ }
+    return;
+  }
   var maxMb = Number(form.getAttribute('data-max-mb'));
+  var token = form.elements.t.value;
+  var storeKey = STORE + location.pathname;
   var queue = Promise.resolve();
   var busy = 0;
 
+  function all(selector, root) { return Array.prototype.slice.call((root || form).querySelectorAll(selector)); }
+
+  // ----- Autosave -----
+  var skip = ['csrf', 'form', 't', 'ref', 'consent', 'website_url', 'send_anyway'];
+  function fields() {
+    return all('input, textarea, select').filter(function (el) {
+      return el.name && el.type !== 'file' && skip.indexOf(el.name) === -1;
+    });
+  }
+  function restore() {
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem(storeKey)); } catch (error) { return; }
+    if (!saved) return;
+    fields().forEach(function (el) {
+      var value = saved[el.name];
+      if (value === undefined) return;
+      if (el.type === 'radio') el.checked = value === el.value;
+      else if (el.type === 'checkbox') el.checked = [].concat(value).indexOf(el.value) !== -1;
+      else el.value = value;
+    });
+  }
+  function keepLocal() {
+    var data = {};
+    fields().forEach(function (el) {
+      if (el.type === 'checkbox') {
+        data[el.name] = data[el.name] || [];
+        if (el.checked) data[el.name].push(el.value);
+      } else if (el.type !== 'radio' || el.checked) {
+        data[el.name] = el.value;
+      }
+    });
+    try { localStorage.setItem(storeKey, JSON.stringify(data)); } catch (error) { /* storage blocked */ }
+  }
+  var timer;
+  function keep() {
+    keepLocal();
+    if (!token) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var body = new FormData(form);
+      body.append('action', 'draft');
+      // A failed background save is retried by the next change.
+      fetch('/api/precheck_photo.php', { method: 'POST', body: body }).catch(function () {});
+    }, 1500);
+  }
+
+  // ----- Rooms and the "physical inspection" choice -----
+  function roomCount() {
+    var chosen = form.querySelector('input[name=rooms]:checked');
+    return chosen ? Number(chosen.value) : 1;
+  }
+  function apply() {
+    var count = roomCount();
+    all('[data-room]').forEach(function (block) {
+      var off = Number(block.getAttribute('data-room')) > count;
+      block.hidden = off;
+      if (block.tagName === 'FIELDSET') block.disabled = off;
+    });
+    var visit = form.elements.prefers_visit.checked;
+    all('[data-full]:not([data-step])').forEach(function (el) { el.hidden = visit; });
+    all('[data-visit]').forEach(function (el) { el.hidden = !visit; });
+  }
+
+  // ----- One section per screen -----
+  var sections = all('section[data-step]');
+  var progress = document.getElementById('progress');
+  var label = document.getElementById('step-label');
+  var current = sections[0];
+  function steps() {
+    var visit = form.elements.prefers_visit.checked;
+    return sections.filter(function (s) { return !(visit && s.hasAttribute('data-full')); });
+  }
+  function show(section, scroll) {
+    var list = steps();
+    if (list.indexOf(section) === -1) section = list[list.length - 1];
+    current = section;
+    sections.forEach(function (s) { s.hidden = s !== section; });
+    var at = list.indexOf(section);
+    progress.max = list.length;
+    progress.value = at + 1;
+    label.textContent = 'Step ' + (at + 1) + ' of ' + list.length;
+    all('[data-back]', section).forEach(function (b) { b.hidden = at === 0; });
+    if (scroll) window.scrollTo(0, 0);
+  }
+  function move(by) {
+    var list = steps();
+    keep();
+    show(list[Math.max(0, Math.min(list.length - 1, list.indexOf(current) + by))], true);
+  }
+
+  if (form.getAttribute('data-restore') === '1') restore();
+  apply();
+  progress.hidden = false;
+  all('.step-nav').forEach(function (el) { el.hidden = false; });
+  all('[data-next]').forEach(function (b) { b.addEventListener('click', function () { move(1); }); });
+  all('[data-back]').forEach(function (b) { b.addEventListener('click', function () { move(-1); }); });
+  var wrong = form.querySelector('.error:not([data-status])');
+  var start = form.getAttribute('data-start');
+  show((start && form.querySelector('[data-step="' + start + '"]')) || (wrong && wrong.closest('section')) || sections[0]);
+
+  form.addEventListener('change', function (event) {
+    var el = event.target;
+    if (el.type === 'file') return;
+    if (el.name === 'outside_near[]' && el.checked) {
+      var alone = el.value === 'none' || el.value === 'unknown';
+      all('input[name="outside_near[]"]').forEach(function (other) {
+        if (other !== el && (alone || other.value === 'none' || other.value === 'unknown')) other.checked = false;
+      });
+    }
+    apply();
+    if (el.name === 'prefers_visit') show(current);
+    keep();
+  });
+  form.addEventListener('input', keep);
+  // Enter moves to the next screen instead of sending a half-filled form.
+  form.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
+    if (current !== steps()[steps().length - 1]) {
+      event.preventDefault();
+      move(1);
+    }
+  });
+
+  var locate = document.getElementById('use-location');
+  locate.addEventListener('click', function () {
+    var status = document.getElementById('location-status');
+    if (!navigator.geolocation) {
+      status.textContent = 'Your browser cannot share a location. Please type the address.';
+      return;
+    }
+    status.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(function (position) {
+      form.elements.lat.value = position.coords.latitude.toFixed(6);
+      form.elements.lng.value = position.coords.longitude.toFixed(6);
+      status.textContent = 'Location pin attached ✓ Please also type the address.';
+      keep();
+    }, function () {
+      status.textContent = 'Could not get your location. Please type the address.';
+    }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  // ----- Photos -----
   // Resolves with a JPEG no longer than 1600 px on its long edge. The browser applies EXIF rotation.
   function resize(file) {
     return new Promise(function (resolve, reject) {
@@ -39,6 +192,7 @@
     var body = new FormData();
     body.append('csrf', form.elements.csrf.value);
     body.append('form', form.elements.form.value);
+    body.append('t', token);
     body.append('slot', slot);
     Object.keys(extra).forEach(function (key) { body.append(key, extra[key]); });
     return fetch('/api/precheck_photo.php', { method: 'POST', body: body }).then(function (response) {
@@ -48,7 +202,7 @@
     }, function () { throw new Error('No connection. Please try again.'); });
   }
 
-  form.querySelectorAll('[data-slot]').forEach(function (tile) {
+  all('[data-slot]').forEach(function (tile) {
     var slot = tile.getAttribute('data-slot');
     var input = tile.querySelector('input[type=file]');
     var status = tile.querySelector('[data-status]');
@@ -106,19 +260,10 @@
       alert('Photos are still uploading. Please wait a moment, then press Send.');
       return;
     }
+    clearTimeout(timer);
+    keepLocal();
     document.getElementById('send').disabled = true;
   });
   // Coming back with the Back button must not leave Send disabled.
   window.addEventListener('pageshow', function () { document.getElementById('send').disabled = false; });
-
-  var dots = document.querySelectorAll('.dots a');
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        dots.forEach(function (dot) { dot.classList.toggle('on', dot.hash === '#' + entry.target.id); });
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    form.querySelectorAll('section').forEach(function (section) { observer.observe(section); });
-  }
 })();

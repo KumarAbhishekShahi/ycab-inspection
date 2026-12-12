@@ -188,6 +188,7 @@ layout_header($title, $user);
 <h1><?= e($title) ?><?php if ($row !== null): ?> <span class="muted"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
 <?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash['text']) ?></div><?php endif; ?>
 <?php if ($precheck !== null): ?><p><a href="/precheck.php?id=<?= e($precheck['id']) ?>">From pre-check <?= e($precheck['code']) ?></a></p><?php endif; ?>
+<?php if (($row['source'] ?? '') === 'remote'): ?><p class="muted">Remote inspection based on customer-supplied information. Check the pre-filled values and materials.</p><?php endif; ?>
 <?php if ($errors): ?><div class="alert" role="alert">Not saved yet. <?= e($errors['form'] ?? 'Please correct the fields marked below.') ?></div><?php endif; ?>
 
 <form method="post" action="<?= e($row === null ? '/inspection.php' : '/inspection.php?id=' . (int) $row['id']) ?>" data-max-fields="<?= e((int) ini_get('max_input_vars')) ?>" novalidate>

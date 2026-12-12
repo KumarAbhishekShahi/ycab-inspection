@@ -93,6 +93,7 @@ function report_data(array $row): array
         'materials' => $materials,
         'photos'    => $photos,
         'remarks'   => report_value($row['remarks']),
+        'remote'    => ($row['source'] ?? '') === 'remote',
         'inspector' => [report_value($inspector['name']), format_phone($inspector['phone'])],
     ];
 }

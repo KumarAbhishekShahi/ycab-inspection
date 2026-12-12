@@ -1,6 +1,6 @@
 # CR-0002 — Remote self-survey (full detail) + AI photo check to avoid inspection visits
 
-Date: 2026-12-12 · Requested by: Owner · Status: Draft (awaiting approval) · Size: L
+Date: 2026-12-12 · Requested by: Owner · Status: Approved (2026-12-12) · Size: L
 Amends: CR-0001 / F08 (where they differ, this CR wins) · Adds: F18 · Affects: F01, F04, F07, F11
 Related ADRs: ADR-0006 (public page, no login), ADR-0007 (AI provider, proposed below)
 
@@ -116,7 +116,9 @@ example photo next to each photo slot. Target: 8–12 minutes with photos; conta
 - AC-7 KPIs available (F11): % pre-checks REMOTE OK, % visits avoided, AI vs staff agreement,
   remote-OK installs needing an extra trip/rework (target < 10%).
 
-## Decision needed from the owner/client
-Approve; confirm technical visit rules and thresholds; which free provider to trial first (F18 lists
-candidates) and whether its data terms are acceptable for HNI home photos; wording of the remote line
-on the PDF; who confirms REMOTE OK (office or senior engineer).
+## Decisions (owner, 2026-12-12)
+- Approved. AI data terms for HNI home photos: acceptable.
+- Technical visit rules and thresholds: as listed above, still [ASSUMPTION] until the client confirms.
+- Remote line on the PDF: "Remote inspection based on customer-supplied information".
+- REMOTE OK is confirmed by the office.
+- Provider: fake first; the developer picks the real free provider after checking limits and terms (ADR-0007).

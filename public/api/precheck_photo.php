@@ -13,19 +13,37 @@ if (!is_post()) {
 }
 csrf_check();
 $key = input($_POST, 'form');
-$slot = input($_POST, 'slot');
 if (!isset($_SESSION['pc'][$key]) || $_SESSION['pc'][$key]['done']) {
     json_reply(['error' => 'This page has timed out. Please reload it.'], 409);
 }
-if (!isset(options('pc_photo_slot')[$slot])) {
+// Personal links also keep answers and photos on the server, so they can be resumed.
+$token = input($_POST, 't');
+$link = $token === '' ? null : precheck_link($token);
+if ($token !== '' && $link === null) {
+    json_reply(['error' => 'This link is no longer active.'], 410);
+}
+if (input($_POST, 'action') === 'draft') {
+    if ($link !== null) {
+        precheck_draft_save((int) $link['id'], precheck_from_post($_POST), null);
+    }
+    json_reply(['ok' => true]);
+}
+$slot = input($_POST, 'slot');
+if (precheck_photo_key($slot) === null) {
     json_reply(['error' => 'Unknown photo.'], 422);
 }
 $old = $_SESSION['pc'][$key]['photos'][$slot] ?? null;
+$keep = function () use ($link, $key): void {
+    if ($link !== null) {
+        precheck_draft_save((int) $link['id'], null, $_SESSION['pc'][$key]['photos']);
+    }
+};
 
 if (input($_POST, 'action') === 'remove') {
     if ($old !== null) {
         @unlink(photo_full_path($old['file_path']));
         unset($_SESSION['pc'][$key]['photos'][$slot]);
+        $keep();
     }
     json_reply(['ok' => true]);
 }
@@ -42,7 +60,7 @@ if ($code !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
 if (!precheck_upload_allowed()) {
     json_reply(['error' => 'Too many photos for now. Please try again later.'], 429);
 }
-$stored = photo_store($file['tmp_name'], 'precheck-tmp');
+$stored = photo_store($file['tmp_name'], $link === null ? 'precheck-tmp' : 'precheck-draft');
 if ($stored === null) {
     json_reply(['error' => 'This file is not a photo we can read.'], 422);
 }
@@ -50,4 +68,5 @@ if ($old !== null) {
     @unlink(photo_full_path($old['file_path']));
 }
 $_SESSION['pc'][$key]['photos'][$slot] = $stored;
+$keep();
 json_reply(['ok' => true], 201);

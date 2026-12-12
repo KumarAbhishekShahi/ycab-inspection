@@ -55,12 +55,13 @@ iPhone SE (375 px).
 - [ ] Share on WhatsApp on a real phone → message + link; link opens logged out; expired link → 410.
 - [ ] Edit after final → generate → v2; office/admin can still download v1, engineer cannot. Photos read-only.
 
-## F08 Public pre-check
-- [ ] 3 first-time users complete `/check` on their own phones in ≤ 3 minutes (AC-2).
-- [ ] Real phone: camera and gallery photos upload upright; `?ref=TEST` shows on the staff detail.
-- [ ] Only an outside wall → Site visit; openable, normal glass, Living, ≤4 rooms, pollution No, 2 photos,
-      permission not needed → Remote quote.
-- [ ] Under 10 s, honeypot, 6th per IP/hour, 4th per mobile/day → refused. `.php` renamed `.jpg` → refused.
-- [ ] Personal link: pre-filled, works once; used/expired → friendly page. Photo URL logged out → 403.
-- [ ] Convert → pre-filled draft with customer photos; twice → blocked. Delete → photos gone, audit entry.
-- [ ] Production: notification email arrives.
+## F08 Remote self-survey (CR-0002)
+- [ ] 3 first-time users complete `/check` with photos on their own phones; note the time (target 8–12 min; physical-inspection path ≤ 2 min).
+- [ ] Real phone: camera and gallery photos upload upright; "Use my location" attaches a pin; `?ref=TEST` shows on the staff detail.
+- [ ] Send with gaps → list shown → Send anyway → "Visit: information insufficient".
+- [ ] "I prefer a physical inspection" → only contact, address, PIN, visit times → "Visit: client requested".
+- [ ] Complete survey → "Staff review"; only an outside wall → "Visit: technical".
+- [ ] Decide "Remote OK" + note → remote draft pre-filled → PDF shows the remote line. Other decisions → visit draft, no line.
+- [ ] Personal link resumes on a second device; used link → "no longer active".
+- [ ] 6th quick submit blocked; under 10 s and honeypot rejected; logged out photo URL → 403.
+- [ ] New pre-check email arrives (production).

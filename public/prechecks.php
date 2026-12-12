@@ -39,8 +39,8 @@ if (!$isStaff) {
     $where[] = 'i.inspector_id = ?';
     $args[] = $user['id'];
 }
-if (isset(options('pc_decision')[$filters['decision']])) {
-    $where[] = 'COALESCE(p.decision, p.suggested_decision) = ?';
+if (isset(options('pc_outcome')[$filters['decision']])) {
+    $where[] = 'COALESCE(p.decision, p.outcome) = ?';
     $args[] = $filters['decision'];
 }
 if (isset(options('pc_status')[$filters['status']])) {
@@ -53,7 +53,7 @@ $stmt->execute($args);
 $total = (int) $stmt->fetchColumn();
 $pages = max(1, (int) ceil($total / PER_PAGE));
 $page = min($pages, max(1, (int) input($_GET, 'page')));
-$stmt = db()->prepare('SELECT p.id, p.code, p.status, p.name, p.mobile, p.pin, p.created_at, p.decision, p.suggested_decision'
+$stmt = db()->prepare('SELECT p.id, p.code, p.status, p.name, p.mobile, p.pin, p.created_at, p.decision, p.outcome'
     . $from . ' ORDER BY p.created_at DESC, p.id DESC LIMIT ' . PER_PAGE . ' OFFSET ' . (($page - 1) * PER_PAGE));
 $stmt->execute($args);
 $rows = $stmt->fetchAll();
@@ -86,7 +86,7 @@ layout_header('Pre-checks', $user);
   </details>
 <?php endif; ?>
 <form class="card" method="get" action="/prechecks.php">
-  <?php foreach (['decision' => ['Decision', 'pc_decision'], 'status' => ['Status', 'pc_status']] as $name => [$label, $group]): ?>
+  <?php foreach (['decision' => ['Outcome', 'pc_outcome'], 'status' => ['Status', 'pc_status']] as $name => [$label, $group]): ?>
     <label for="<?= e($name) ?>"><?= e($label) ?></label>
     <select id="<?= e($name) ?>" name="<?= e($name) ?>">
       <option value="">All</option>
@@ -103,7 +103,7 @@ layout_header('Pre-checks', $user);
   <div class="card">
     <a class="title-link" href="/precheck.php?id=<?= e($row['id']) ?>"><?= e($row['name']) ?></a>
     <div><?= e(option_label('pc_status', $row['status'])) ?> ·
-      <?= e($row['decision'] !== null ? option_label('pc_decision', $row['decision']) : 'Suggested: ' . option_label('pc_decision', $row['suggested_decision'])) ?></div>
+      <?= e($row['decision'] !== null ? option_label('pc_outcome', $row['decision']) : 'Suggested: ' . option_label('pc_outcome', $row['outcome'])) ?></div>
     <div class="muted"><?= e($row['code']) ?> · <?= e($row['mobile']) ?> · PIN <?= e($row['pin']) ?> · <?= e(fmt_datetime($row['created_at'])) ?></div>
   </div>
 <?php endforeach; ?>

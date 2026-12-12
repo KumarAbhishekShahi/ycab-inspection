@@ -15,9 +15,12 @@ layout_header('Thank you');
 </div>
 <div class="card">
   <h1>Thank you, we have your details</h1>
-  <p>What happens next: our team looks at your answers and photos, then calls or messages you. We will suggest a quote,
-    a short video call, or a site visit.</p>
+  <p>What happens next: our team looks at your answers and photos, then calls or messages you with a quote and next
+    steps, or with times for a site visit.</p>
   <?php if ($whatsapp !== ''): ?><p><a class="button" href="https://wa.me/<?= e($whatsapp) ?>">Message us on WhatsApp</a></p><?php endif; ?>
 </div>
+<?php
+?>
+<script src="/assets/check.js?v=<?= e(filemtime(APP_ROOT . '/public/assets/check.js')) ?>" defer></script>
 <?php
 layout_footer();
