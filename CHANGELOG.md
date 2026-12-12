@@ -9,6 +9,13 @@ Format: `YYYY-MM-DD — ID: summary`. Newest first.
 - Migration `002_prechecks.sql` (run before using the new code). New config: `precheck_notify_email`,
   `company_whatsapp`, `privacy_url`.
 
+## 2026-12-12 — CR-0002: Remote self-survey + AI photo check (docs only, no code)
+- CR-0002 drafted: no-login page asks full detail (per room + guided photos) to replace inspection
+  visits for simple sites; client can choose a physical inspection; insufficient/unclear info → visit;
+  outcome model REMOTE OK / VISIT (client, insufficient, technical) / STAFF REVIEW.
+- F18 story/spec: AI photo check with free vision LLM behind a provider interface, fake provider first.
+- CR-0001 and F08 marked as amended by CR-0002; roadmap, INDEX, STATE updated.
+
 ## 2026-12-12 — CR-0001: Public pre-check link (docs only, no code)
 - CR-0001 drafted: no-login link for HNIs/their staff; 7 required answers + guided photos; suggested
   triage (remote quote / video call / site visit); convert to inspection.

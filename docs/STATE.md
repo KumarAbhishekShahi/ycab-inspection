@@ -5,13 +5,15 @@ Last updated: 2026-12-12
 ## Where we are
 - DONE: F00, F06, F01, F03, F02, F04 (committed).
 - F05 report committed; needs the real logo (client file). PDF layout not yet checked by eye.
-- F08 built and tested on Docker (port 8090), NOT committed. Pending: AC-2 timed test with 3 people, real email.
+- F08 built and tested on Docker (port 8090), committed (3c1f0fc). Pending: AC-2 timed test with 3 people, real email.
 - Nothing deployed; not tested on a real phone.
 ## Next up
-1. Review and commit F08. On deploy run `scripts/migrate.php` first (every page needs the `prechecks` table).
+1. Push `main`. On deploy run `scripts/migrate.php` first (every page needs the `prechecks` table).
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
 4. Check a generated PDF by eye (F05).
+5. CR-0002 (full-detail self-survey, AI photo check → F08 changes, F18) is Draft: owner approves and answers
+   "Decision needed"; then update F08 spec for the changes, `/feature F08`, then `/feature F18`.
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
 - ★ Subdomain to use (assumed `inspect.thefinalleap.top`).
