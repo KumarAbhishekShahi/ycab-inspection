@@ -62,7 +62,7 @@ if (is_post()) {
         }
         inspection_materials_save($id, $materials);
         $_SESSION['flash'] = ['text' => ($row['status'] ?? 'draft') === 'draft' ? 'Draft saved.'
-            : 'Saved. Open the report to generate a new PDF version.'];
+            : 'Saved. Open the report to generate a new PDF version.', 'at' => date('H:i')];
         $next = [1 => 2, 2 => 3, 3 => 4, 4 => 5, 6 => 7][$section];
         redirect('/inspection.php?id=' . $id . '&step=' . $next);
     }
@@ -91,6 +91,21 @@ $field = function (string $name, string $type, array $attrs = []) use (&$values,
     foreach ($attrs as $key => $value) {
         $html .= ' ' . $key . '="' . e($value) . '"';
     }
+    // F19: up to five choices become segmented buttons; the values are the same codes.
+    $choices = $type === 'select' ? options($attrs['data-list'] ?? $name) : [];
+    if ($choices && count($choices) <= 5) { ?>
+      <fieldset class="question" data-clearable>
+        <legend><?= e($label) ?></legend>
+        <div class="chips">
+          <?php foreach ($choices as $code => $text): ?>
+            <label class="chip"><input type="radio" name="<?= e($name) ?>" value="<?= e($code) ?>"
+              <?= $values[$name] === (string) $code ? 'checked' : '' ?><?= isset($errors[$name]) ? ' aria-invalid="true" aria-describedby="' . e($name) . '-error"' : '' ?>><span><?= e($text) ?></span></label>
+          <?php endforeach; ?>
+        </div>
+        <?php if (isset($errors[$name])): ?><div class="error" id="<?= e($name) ?>-error"><?= e($errors[$name]) ?></div><?php endif; ?>
+      </fieldset>
+      <?php return;
+    }
     ?>
     <label for="<?= e($name) ?>"><?= e($label) ?><?= in_array($name, INSPECTION_OPTIONAL, true) ? ' <span class="muted">(optional)</span>' : '' ?></label>
     <?php if ($type === 'textarea'): ?>
@@ -98,7 +113,7 @@ $field = function (string $name, string $type, array $attrs = []) use (&$values,
     <?php elseif ($type === 'select'): ?>
       <select<?= $html ?>>
         <option value="">Select…</option>
-        <?php foreach (options($type === 'select' && isset($attrs['data-list']) ? $attrs['data-list'] : $name) as $code => $text): ?>
+        <?php foreach ($choices as $code => $text): ?>
           <option value="<?= e($code) ?>" <?= $values[$name] === (string) $code ? 'selected' : '' ?>><?= e($text) ?></option>
         <?php endforeach; ?>
       </select>
@@ -119,7 +134,7 @@ $checklist = function (int $unit) use (&$materials, &$errors): void {
         $line = $materials[$unit][$code] ?? null;
         $name = "m[$unit][$code]";
         ?>
-        <div data-material>
+        <div class="tile" data-material>
           <label class="check">
             <input type="checkbox" name="<?= e($name) ?>[on]" value="1" <?= $line !== null ? 'checked' : '' ?>>
             <span><?= e($item['label']) ?> <span class="muted">(<?= e($item['unit']) ?>)</span></span>
@@ -137,9 +152,10 @@ $checklist = function (int $unit) use (&$materials, &$errors): void {
         </div>
     <?php endforeach;
 };
-$saveButton = function (int $n) use ($canEdit): void {
+$saveButton = function (int $n) use ($canEdit, $flash): void {
     if ($canEdit): ?>
-      <div class="actions"><button name="section" value="<?= e($n) ?>">Save &amp; continue</button></div>
+      <div class="actions savebar"><button name="section" value="<?= e($n) ?>">Save &amp; continue</button>
+        <?php if (isset($flash['at'])): ?><span class="saved">Saved ✓ <?= e($flash['at']) ?></span><?php endif; ?></div>
     <?php endif;
 };
 $photos = $row === null ? [] : photos_load((int) $row['id']);
@@ -183,9 +199,36 @@ $photoCard = function (?array $photo) use ($canEditPhotos, $photoUnits): void {
 };
 $title = $row === null ? 'New inspection' : ($row['code'] ?: '#' . $row['id']);
 
+// Stepper ticks show what is saved, not what is typed.
+$saved = inspection_to_form($row);
+$sectionDone = function (int $n) use ($row, $saved): bool {
+    if ($row === null) {
+        return false;
+    }
+    if ($n === 5) {
+        return !photos_missing((int) $row['id']);
+    }
+    if ($n === 6) {
+        return $saved['remarks'] !== '';
+    }
+    foreach (array_keys(INSPECTION_SECTIONS[$n] ?? []) as $name) {
+        $parent = INSPECTION_CONDITIONAL[$name] ?? null;
+        if (!in_array($name, INSPECTION_OPTIONAL, true) && ($parent === null || $saved[$parent] === '1') && $saved[$name] === '') {
+            return false;
+        }
+    }
+    return isset(INSPECTION_SECTIONS[$n]);
+};
+$steps = [1 => 'Client', 2 => 'Area', 3 => 'Technical', 4 => 'Installation', 5 => 'Photos', 6 => 'Remarks', 7 => 'Inspector'];
+
 layout_header($title, $user);
 ?>
-<h1><?= e($title) ?><?php if ($row !== null): ?> <span class="muted"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
+<h1><?= e($title) ?><?php if ($row !== null): ?> <span class="status-chip s-<?= e($row['status']) ?>"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
+<nav class="stepper" aria-label="Sections">
+  <?php foreach ($steps as $n => $text): $isDone = $sectionDone($n); ?>
+    <a href="#s<?= e($n) ?>"<?= $isDone ? ' class="done"' : '' ?>><?= $isDone ? icon('check') : '' ?><?= e($n . '. ' . $text) ?><?= $isDone ? '<span class="offscreen"> (saved)</span>' : '' ?></a>
+  <?php endforeach; ?>
+</nav>
 <?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash['text']) ?></div><?php endif; ?>
 <?php if ($precheck !== null): ?><p><a href="/precheck.php?id=<?= e($precheck['id']) ?>">From pre-check <?= e($precheck['code']) ?></a></p><?php endif; ?>
 <?php if (($row['source'] ?? '') === 'remote'): ?><p class="muted">Remote inspection based on customer-supplied information. Check the pre-filled values and materials.</p><?php endif; ?>
@@ -199,7 +242,7 @@ layout_header($title, $user);
   <?php endif; ?>
   <fieldset <?= $canEdit ? '' : 'disabled' ?>>
 
-    <details class="card" <?= $sectionOpen(1) ? 'open' : '' ?>>
+    <details class="card" id="s1" <?= $sectionOpen(1) ? 'open' : '' ?>>
       <summary>1. Client &amp; site</summary>
       <?php
       $field('client_name', 'text', ['maxlength' => 120, 'autocomplete' => 'off']);
@@ -225,7 +268,7 @@ layout_header($title, $user);
       ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(2) ? 'open' : '' ?>>
+    <details class="card" id="s2" <?= $sectionOpen(2) ? 'open' : '' ?>>
       <summary>2. Area &amp; units</summary>
       <?php
       foreach (array_keys(INSPECTION_SECTIONS[2]) as $name) {
@@ -235,7 +278,7 @@ layout_header($title, $user);
       ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(3) ? 'open' : '' ?>>
+    <details class="card" id="s3" <?= $sectionOpen(3) ? 'open' : '' ?>>
       <summary>3. Technical assessment</summary>
       <?php
       foreach (array_keys(INSPECTION_SECTIONS[3]) as $name) {
@@ -245,7 +288,7 @@ layout_header($title, $user);
       ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(4) ? 'open' : '' ?>>
+    <details class="card" id="s4" <?= $sectionOpen(4) ? 'open' : '' ?>>
       <summary>4. Installation</summary>
       <?php
       $yesNo = ['data-list' => 'yes_no'];
@@ -253,13 +296,14 @@ layout_header($title, $user);
       $field('mounting_type', 'select');
       $cutting = explode(',', $values['cutting']);
       ?>
-      <label>Cutting Requirement <span class="muted">(choose all that apply)</span></label>
-      <?php foreach (options('cutting') as $code => $text): ?>
-        <label class="check">
-          <input type="checkbox" name="cutting[]" value="<?= e($code) ?>" <?= in_array((string) $code, $cutting, true) ? 'checked' : '' ?>>
-          <span><?= e($text) ?></span>
-        </label>
-      <?php endforeach; ?>
+      <fieldset class="question">
+        <legend>Cutting Requirement <span class="muted">(choose all that apply)</span></legend>
+        <div class="chips">
+          <?php foreach (options('cutting') as $code => $text): ?>
+            <label class="chip"><input type="checkbox" name="cutting[]" value="<?= e($code) ?>" <?= in_array((string) $code, $cutting, true) ? 'checked' : '' ?>><span><?= e($text) ?></span></label>
+          <?php endforeach; ?>
+        </div>
+      </fieldset>
       <?php if (isset($errors['cutting'])): ?><div class="error"><?= e($errors['cutting']) ?></div><?php endif; ?>
 
       <?php $field('glass_replacement', 'select', $yesNo); ?>
@@ -287,15 +331,17 @@ layout_header($title, $user);
       <?php if ($units > 1): ?>
         <fieldset data-units="each" <?= $perUnit ? '' : 'hidden disabled' ?>>
           <?php for ($unit = 1; $unit <= $units; $unit++): ?>
-            <h2>Unit <?= e($unit) ?></h2>
-            <?php $checklist($unit); ?>
+            <div data-unit-panel="<?= e($unit) ?>">
+              <h2>Unit <?= e($unit) ?></h2>
+              <?php $checklist($unit); ?>
+            </div>
           <?php endfor; ?>
         </fieldset>
       <?php endif; ?>
       <?php $saveButton(4); ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(5) ? 'open' : '' ?>>
+    <details class="card" id="s5" <?= $sectionOpen(5) ? 'open' : '' ?>>
       <summary>5. Photos</summary>
       <?php if ($row === null): ?>
         <p class="muted">Save section 1 first, then add photos.</p>
@@ -336,7 +382,7 @@ layout_header($title, $user);
       <?php endif; ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(6) ? 'open' : '' ?>>
+    <details class="card" id="s6" <?= $sectionOpen(6) ? 'open' : '' ?>>
       <summary>6. Remarks</summary>
       <?php
       $field('remarks', 'textarea', ['maxlength' => 2000]);
@@ -344,7 +390,7 @@ layout_header($title, $user);
       ?>
     </details>
 
-    <details class="card" <?= $sectionOpen(7) ? 'open' : '' ?>>
+    <details class="card" id="s7" <?= $sectionOpen(7) ? 'open' : '' ?>>
       <summary>7. Inspector</summary>
       <label>Inspected By</label>
       <div><?= e($inspector['name']) ?></div>

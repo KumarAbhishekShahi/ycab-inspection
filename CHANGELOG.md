@@ -2,6 +2,12 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — F19 slice A: design system, login, list, inspection form
+- New teal/sky styles split into `tokens.css`, `base.css`, `components.css` (`app.css` removed); icons, `ui.js`.
+- Bottom/side navigation; list counters, status colours and instant filter.
+- Inspection form: segmented buttons, section stepper, sticky save bar, +/− quantities, unit tabs.
+- Admin style guide at `/styleguide.php`. No data or validation change.
+
 ## 2026-12-12 — CR-0003: UI/UX design refresh (docs only, no code)
 - CR-0003 drafted: design system (tokens, ~15 components, icon sprite, style guide), "How Y-CAB works"
   diagram, photo-slot and choice illustrations, screen-by-screen refresh, performance/accessibility

@@ -18,6 +18,10 @@
 - Form completable in ≤5 minutes; drafts saved on every section.
 - Clear errors next to the field, in plain English.
 
+## Design (CR-0003)
+- Build screens from `docs/design/design-system.md`; colours and sizes only in `tokens.css`.
+- WCAG 2.1 AA contrast; no frameworks, CDNs or web fonts.
+
 ## Report
 - Keep the existing layout & branding (`docs/product/context.md`). Missing values print "Not captured",
   never blank. No orphan footer page.

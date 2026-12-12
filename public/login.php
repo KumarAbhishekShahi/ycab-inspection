@@ -22,17 +22,22 @@ if (is_post()) {
 
 layout_header('Log in');
 ?>
-<div class="card narrow">
-  <h1>YOGa Clean Air · Y-CAB Inspection</h1>
-  <?php if ($error !== null): ?><div class="alert" role="alert"><?= e($error) ?></div><?php endif; ?>
-  <form method="post" action="/login.php">
-    <?= csrf_field() ?>
-    <label for="email">Email</label>
-    <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="username" required autofocus>
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password" autocomplete="current-password" required>
-    <div class="actions"><button>Log in</button></div>
-  </form>
+<div class="auth">
+  <div class="auth-brand">
+    <h1>YOGa Clean Air</h1>
+    <p>Y-CAB site inspections: capture the site, share the report, track to installation.</p>
+  </div>
+  <div class="auth-body">
+    <?php if ($error !== null): ?><div class="alert" role="alert"><?= e($error) ?></div><?php endif; ?>
+    <form method="post" action="/login.php">
+      <?= csrf_field() ?>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <div class="actions"><button>Log in</button></div>
+    </form>
+  </div>
 </div>
 <?php
 layout_footer();

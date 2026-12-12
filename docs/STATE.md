@@ -6,14 +6,15 @@ Last updated: 2026-12-12
 - DONE: F00, F06, F01, F03, F02, F04 (committed). Nothing deployed; not tested on a real phone.
 - F05 report committed; needs the real logo (client file). PDF layout not yet checked by eye.
 - F08 incl. CR-0002 committed. Pending: AC-2 timed test, real email.
-- F18 built with the fake provider, tested on Docker, NOT committed. AC-1 partial (no real adapter), AC-10 not done (needs F11).
+- F18 (fake provider) committed. AC-1 partial (no real adapter), AC-10 not done (needs F11).
+- F19 slice A built and tested on Docker, NOT committed. Pending: Lighthouse, real phone.
 ## Next up
-1. Commit and push `main`. On deploy run `scripts/migrate.php` first (002–004); cron `scripts/ai_worker.php` every 3 min.
+1. ★ Uncommitted port-replace edits in `vendor/dompdf/` (8080→8090 suspected): restore before committing. Then commit, push. On deploy run `scripts/migrate.php` first (002–004); cron `scripts/ai_worker.php` every 3 min.
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
 4. Check a generated PDF by eye (F05), including a remote one.
 5. F18: calibrate blur/dark limits on real phone photos; choose a provider (ADR-0007); "extra trip" metric with F11.
-6. CR-0003 (UI/UX refresh → F19) is Draft: approve + send logo SVG/brand colours; then write F19 spec, build slice A.
+6. F19 slice B (public survey, diagram, illustrations, pre-check views). Logo SVG/brand colours → `tokens.css`.
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
 - ★ Subdomain to use (assumed `inspect.thefinalleap.top`).

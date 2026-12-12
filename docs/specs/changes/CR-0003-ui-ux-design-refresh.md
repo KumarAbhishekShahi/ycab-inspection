@@ -1,6 +1,6 @@
 # CR-0003 — Colourful, engaging yet lean & professional UI/UX (design system + refresh)
 
-Date: 2026-12-12 · Requested by: Owner · Status: Draft (awaiting approval) · Size: L (in 3 slices)
+Date: 2026-12-12 · Requested by: Owner · Status: Approved (2026-12-12, with defaults) · Size: L (in 3 slices)
 Adds: F19 (write its spec from this CR on approval) · Affects: all screens; F05 PDF only as noted
 Amends: `docs/specs/constitution.md` (adds a Design section on approval)
 

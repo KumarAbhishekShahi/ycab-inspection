@@ -58,13 +58,27 @@ $engineers = $isEngineer ? [] : db()->query("SELECT id, name FROM users WHERE ro
 
 $pageUrl = fn (int $p): string => '/index.php?' . http_build_query(array_filter($filters, 'strlen') + ['page' => $p]);
 
+// Counters over everything this user may see, whatever is filtered.
+$stmt = db()->prepare("SELECT COALESCE(SUM(DATE(COALESCE(inspected_at, created_at)) = CURDATE()), 0) AS today,
+        COALESCE(SUM(status = 'draft'), 0) AS drafts, COALESCE(SUM(status = 'submitted'), 0) AS awaiting
+    FROM inspections" . ($isEngineer ? ' WHERE inspector_id = ? OR created_by = ?' : ''));
+$stmt->execute($isEngineer ? [$user['id'], $user['id']] : []);
+$counts = $stmt->fetch();
+$today = date('Y-m-d');
+
 layout_header('Inspections', $user);
 ?>
 <h1>Inspections</h1>
-<?php if ($user['role'] !== 'office'): ?><p><a class="button" href="/inspection.php">New inspection</a></p><?php endif; ?>
+<?php if ($user['role'] !== 'office'): ?><p><a class="button" href="/inspection.php"><?= icon('plus') ?>New inspection</a></p><?php endif; ?>
+<div class="stats">
+  <a class="stat" href="/index.php?from=<?= e($today) ?>&amp;to=<?= e($today) ?>"><b><?= e($counts['today']) ?></b>Today</a>
+  <a class="stat s-draft" href="/index.php?status=draft"><b><?= e($counts['drafts']) ?></b>Drafts</a>
+  <a class="stat s-submitted" href="/index.php?status=submitted"><b><?= e($counts['awaiting']) ?></b>Awaiting quote</a>
+</div>
 <form class="card" method="get" action="/index.php">
   <label for="q">Search client, phone, PIN or code</label>
-  <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>">
+  <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>" data-filter>
+  <div class="muted">Typing filters this page. Search looks through all inspections.</div>
   <label for="status">Status</label>
   <select id="status" name="status">
     <option value="">All</option>
@@ -86,23 +100,23 @@ layout_header('Inspections', $user);
   <label for="to">To date</label>
   <input type="date" id="to" name="to" value="<?= e($filters['to']) ?>">
   <div class="actions">
-    <button>Search</button>
+    <button><?= icon('search') ?>Search</button>
     <a class="button secondary" href="/index.php">Clear</a>
   </div>
 </form>
 
 <p class="muted"><?= e($total) ?> found</p>
 <?php foreach ($rows as $row): ?>
-  <div class="card">
+  <div class="card record s-<?= e($row['status']) ?>" data-row>
     <a class="title-link" href="/inspection.php?id=<?= e($row['id']) ?>"><?= e($row['client_name'] ?: 'Not captured') ?></a>
-    <div><?= e(option_label('status', $row['status'])) ?></div>
+    <div><span class="status-chip"><?= e(option_label('status', $row['status'])) ?></span></div>
     <div class="muted">
       <?= e($row['code'] ?: '#' . $row['id']) ?> · <?= e($row['contact_phone'] ?: 'No phone') ?> · PIN <?= e($row['pin'] ?: 'Not captured') ?><br>
       <?= e(fmt_datetime($row['inspected_at'])) ?> · <?= e($row['engineer'] ?: 'No engineer') ?>
     </div>
   </div>
 <?php endforeach; ?>
-<?php if (!$rows): ?><div class="card">No inspections found.</div><?php endif; ?>
+<?php if (!$rows): ?><div class="card empty"><?= icon('search') ?><p>No inspections found.</p></div><?php endif; ?>
 
 <?php if ($pages > 1): ?>
   <nav class="actions">

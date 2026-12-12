@@ -73,3 +73,11 @@ iPhone SE (375 px).
 - [ ] `ai.daily_cap` = 2, three photos → third stays queued until the cap is raised and the worker runs.
 - [ ] Two `php scripts/ai_worker.php` at once → the second exits.
 - [ ] Staff page: verdicts and summary shown; "AI wrong" marks the check.
+
+## F19 slice A (UI refresh)
+- [ ] Real phone, 360 px: bottom navigation, no sideways scroll; save bar sits above it. Desktop: side navigation.
+- [ ] List: counters open the matching filter; typing hides non-matching cards.
+- [ ] Form: segmented buttons save and reload; tap again clears; ticks and save time appear.
+- [ ] Two units: tabs switch, −/+ works, both saved; an error in unit 2 opens that tab. Photos still upload.
+- [ ] `/styleguide.php` as engineer → 403.
+- [ ] Lighthouse (mobile) on list and inspection form: Performance ≥90, Accessibility ≥95, Best Practices ≥95.
