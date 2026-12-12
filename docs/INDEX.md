@@ -9,6 +9,7 @@
 | Rules that never change (stack, security, UX)   | `docs/specs/constitution.md`                  | S    |
 | A specific feature                              | `docs/specs/features/Fxx-*.md`                | S    |
 | Write a new feature spec / change request       | `docs/specs/_template-feature.md`, `_template-cr.md` | XS |
+| A change request (why a feature changed)        | `docs/specs/changes/CR-NNNN-*.md`             | S    |
 | Folder layout, request flow                     | `docs/architecture/overview.md`               | S    |
 | Tables and why                                  | `docs/architecture/data-model.md` (+ `db/migrations/`) | S |
 | Security checklist                              | `docs/architecture/security.md`               | S    |
@@ -22,3 +23,7 @@
 - ADR-0003 wa.me share links before WhatsApp Cloud API
 - ADR-0004 Keep both Sealing and Dampness fields
 - ADR-0005 Deploy with cPanel Git Version Control + .cpanel.yml
+- ADR-0006 Public pre-check page without login (proposed, CR-0001)
+
+## Change requests
+- CR-0001 Public pre-check link (no login) + visit triage → F08 · Draft

@@ -2,6 +2,13 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — CR-0001: Public pre-check link (docs only, no code)
+- CR-0001 drafted: no-login link for HNIs/their staff; 7 required answers + guided photos; suggested
+  triage (remote quote / video call / site visit); convert to inspection.
+- F08 spec rewritten to match; roadmap moves F08 to first in Phase 2; ADR-0006 (proposed).
+- Updated options evaluation (pilot measures triage accuracy), data model (planned migration 002),
+  security (public pages section), INDEX, STATE.
+
 ## 2026-12-12 — F05: PDF report, preview, share
 - Preview page, "Confirm & generate" (status Inspected), versioned PDFs with standard file names, download.
 - "Share on WhatsApp" with an expiring public link (`share_link_days`, 14).

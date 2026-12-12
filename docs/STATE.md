@@ -11,6 +11,7 @@ Last updated: 2026-12-12
 1. Open a generated PDF and check the layout; then commit F02 + F04 + F05 (include `vendor/`).
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
+4. CR-0001 (public pre-check link → F08) is Draft: owner approves + answers its "Decision needed"; then `/feature F08`.
 
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
@@ -21,6 +22,7 @@ Last updated: 2026-12-12
 - Should customers receive the report PDF? Via WhatsApp link or email?
 - Meaning of "LHS/RHS" (assumed: unit orientation left/right).
 - Should admins be able to reactivate a deactivated user? (not built)
+- CR-0001: triage thresholds, pre-check notify email, privacy-notice URL, retention (12 months?).
 
 ## Known risks
 - PDF font has no Devanagari: Hindi text in names/remarks would not print correctly.

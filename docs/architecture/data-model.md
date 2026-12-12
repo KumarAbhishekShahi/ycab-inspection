@@ -11,6 +11,11 @@
 | `audit_log` | Who did what, when | user_id, action, entity, entity_id, ip, at |
 | `login_attempts` | Lockout after failed logins | username, ip, at |
 | `schema_migrations` | Applied migration files | filename, applied_at |
+| `prechecks` *(planned, 002)* | Public pre-check answers + triage (F08) | code `PC-YYYY-NNNN`, contact, property answers, ref_code, consent_at, suggested_decision/reasons, decision, inspection_id |
+| `precheck_photos` *(planned, 002)* | Guided customer photos | precheck_id, slot, file_path |
+
+Pre-checks are kept apart from `inspections` so untrusted public input never mixes with engineer
+data until staff press "Convert to inspection". `share_links.purpose` adds `precheck` (no migration).
 
 ## Why this shape
 - Dropdown values are stored as short codes (e.g. `wall`) and labelled via `app/options.php`, so

@@ -34,15 +34,19 @@ society/RWA permission · customer relationship moment.
 
 ## Recommendation
 1. Phase 1: **A+ for every inspection.** Zero behaviour change for the customer; big data-quality gain.
-2. Phase 2: **G** — after a lead, send a forwardable pre-survey link (guided photos + optional floor plan).
-   Engineer reviews it before the visit; the visit becomes a confirmation, not a discovery.
+2. Phase 2 (first): **G** via a public, no-login **pre-check link** (CR-0001 → F08): 7 required
+   answers + up to 4 guided photos (+ optional floor-plan photo and video link). Rules suggest
+   **remote quote / video call / site visit**; staff decide. Remote-quote sites get a quick check at
+   the start of the installation day instead of a separate inspection trip.
 3. Later: **site library** — reuse past inspections from the same tower/society (e.g. repeat
    high-rises in Gurugram) as templates. Repeat sites may need only an install visit.
 
 ## Pilot instead of a strict A/B test
 At ~20–40 inspections/month a statistically significant A/B test would take many months. Run a
 **4–6 week pilot**:
-- Split: odd lead IDs get the pre-survey link (G); even lead IDs get A+ only.
+- Split: odd lead IDs get the pre-check link (G, F08); even lead IDs get A+ only.
+- Also measure triage accuracy: of "remote quote" sites, % installed without an extra trip or
+  material rework (target ≥ 85%); tune the CR-0001 rules from the misses.
 - Measure per inspection: visit duration · repeat-visit rate · report completeness % ·
   lead→quote days · quote→close % · install rework (wrong/missing material) · customer feedback (1 question).
 - Decision rule: adopt G if ≥50% of customers complete the link AND lead→quote time drops ≥30% AND

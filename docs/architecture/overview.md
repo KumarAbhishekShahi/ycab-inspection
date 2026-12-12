@@ -9,6 +9,8 @@ flowchart LR
   A -->|Dompdf| PDF[PDF]
   P -->|wa.me link| W[WhatsApp]
   C[Customer] -->|signed expiring link| R[public/r.php]
+  H[HNI / their staff] -->|no login, F08| K[public/check.php]
+  K --> A
 ```
 
 ## Folders
