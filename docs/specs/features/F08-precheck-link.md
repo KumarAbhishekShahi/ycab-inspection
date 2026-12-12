@@ -3,6 +3,11 @@
 Status: Spec (approve CR-0001 first) · Phase: 2 (first) · Effort: 3–4 d · Depends on: F01, F04, F06
 Source: `docs/specs/changes/CR-0001-public-precheck-link.md` (questions, triage rules, reasons)
 
+> **Amended by CR-0002** — question set (full detail, per room), outcome model (VISIT client-requested /
+> insufficient / technical, STAFF REVIEW, REMOTE OK), "prefer physical inspection" option and AI photo
+> check (F18) follow `docs/specs/changes/CR-0002-remote-self-survey-and-ai-photo-check.md`.
+> Rewrite this spec from CR-0002 when it is approved, before `/feature F08`.
+
 ## Why
 Every lead is a physical visit today. A no-login, forwardable link lets the HNI or their staff
 answer the few decisive questions, so staff can quote remotely, do a video call, or send an engineer

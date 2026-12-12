@@ -26,4 +26,5 @@
 - ADR-0006 Public pre-check page without login (proposed, CR-0001)
 
 ## Change requests
-- CR-0001 Public pre-check link (no login) + visit triage → F08 · Draft
+- CR-0001 Public pre-check link (no login) + visit triage → F08 · Draft (amended by CR-0002)
+- CR-0002 Remote self-survey (full detail) + AI photo check → F08, F18 · Draft

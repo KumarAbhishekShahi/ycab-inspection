@@ -11,7 +11,8 @@ Last updated: 2026-12-12
 1. Open a generated PDF and check the layout; then commit F02 + F04 + F05 (include `vendor/`).
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
-4. CR-0001 (public pre-check link → F08) is Draft: owner approves + answers its "Decision needed"; then `/feature F08`.
+4. CR-0001 + CR-0002 (no-login self-survey, AI photo check → F08, F18) are Draft: owner approves +
+   answers CR-0002 "Decision needed"; rewrite F08 from CR-0002; then `/feature F08`, `/feature F18`.
 
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
