@@ -1,6 +1,6 @@
 # F04 — Photo upload (3 categories)
 
-Status: Spec · Phase: 1 · Effort: 2 d · Depends on: F01
+Status: Done · Phase: 1 · Effort: 2 d · Depends on: F01
 
 ## Why
 Photos are the evidence behind every install decision. Today they sit on engineers' personal phones
@@ -35,4 +35,17 @@ storage small on shared hosting.
 
 ## Files touched
 `public/api/photo_upload.php` · `public/photo.php` · `app/lib/images.php` · `public/assets/photos.js` ·
-`public/inspection.php` (section 5)
+`public/inspection.php` (section 5) · `public/assets/app.css` · `config.sample.php`
+
+## Decisions (approved 2026-12-12)
+- Unit label is picked from the inspection's units ("All units" by default), never typed.
+- View: whoever can view the inspection. Add / edit / delete: admin or engineer with access, draft only.
+- There is no final submit yet, so F04 ships `photos_missing()` and F05 calls it (AC-4).
+
+## Plan → Tasks
+1. `images.php`: categories, verify + re-encode, list, `photos_missing()`.
+2. `api/photo_upload.php`: upload, caption/unit, delete (CSRF, access, draft, limit).
+3. `photo.php`: auth-checked streaming.
+4. `inspection.php` section 5 + styles.
+5. `photos.js`: resize, sequential upload with progress and retry, caption, unit, delete.
+6. Verify ACs; docs.

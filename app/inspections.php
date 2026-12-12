@@ -86,7 +86,17 @@ function inspection_from_post(array $post): array
         }
     }
     $values['same_for_all_units'] = input($post, 'same_for_all_units') === '0' ? '0' : '1';
+    [$values['lat'], $values['lng']] = inspection_coordinates(input($post, 'lat'), input($post, 'lng'));
     return $values;
+}
+
+/** Hidden fields filled by "Use my location": [lat, lng], or two empty strings if unusable. */
+function inspection_coordinates(string $lat, string $lng): array
+{
+    if (!is_numeric($lat) || !is_numeric($lng) || abs((float) $lat) > 90 || abs((float) $lng) > 180) {
+        return ['', ''];
+    }
+    return [sprintf('%.6F', (float) $lat), sprintf('%.6F', (float) $lng)];
 }
 
 /** Values to show for a stored row, or a blank form with date and time set to now (null). */
@@ -99,6 +109,8 @@ function inspection_to_form(?array $row): array
         }
     }
     $values['same_for_all_units'] = (string) ($row['same_for_all_units'] ?? '1');
+    $values['lat'] = (string) ($row['lat'] ?? '');
+    $values['lng'] = (string) ($row['lng'] ?? '');
     if ($row === null) {
         $now = time() - time() % 300;
         $values['inspection_date'] = date('Y-m-d', $now);

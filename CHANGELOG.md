@@ -2,6 +2,21 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — F05: PDF report, preview, share
+- Preview page, "Confirm & generate" (status Inspected), versioned PDFs with standard file names, download.
+- "Share on WhatsApp" with an expiring public link (`share_link_days`, 14).
+- Final submit is blocked until required fields and site + location photos exist (completes F04).
+- Submitted inspections stay editable (photos locked). Dompdf 3.1 added in `vendor/`.
+
+## 2026-12-12 — F04: Photos (final-submit check comes with F05)
+- Section 5: three photo categories, resized on the phone, one upload per photo with progress and retry, caption, unit, delete.
+- Photos are re-encoded without EXIF/GPS, stored outside the web root and served only through `photo.php`.
+- New optional config `max_photos_per_category` (15).
+
+## 2026-12-12 — F02: Auto address + PIN
+- "Use my location" fills address and PIN (OpenStreetMap by default) and saves lat/lng.
+- Typing a PIN shows its district and state (India Post). Logged-in, rate-limited proxies in `public/api/`.
+
 ## 2026-12-12 — F03: Installation requirements + materials
 - Section 4 on the inspection form and a materials checklist, per unit when units > 1.
 - New `yes_no` list in `app/options.php`.

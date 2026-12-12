@@ -34,5 +34,23 @@ iPhone SE (375 px).
 - [ ] Units = 2, "Same for all units" OFF → one checklist per unit; values stay with their unit.
 - [ ] Add an item to `materials` in `options.php` → it appears with no other change.
 
-## F02, F04, F05
-Copy each spec's "Test" section here when the feature is marked Done.
+## F02 Address + PIN
+- [ ] Chrome DevTools → Sensors → Gurugram → "Use my location" fills address and PIN; both editable.
+- [ ] Block location → message shown, no console error, manual entry works.
+- [ ] Type PIN 122001 → "Gurgaon, Haryana" shown; 122098 has no India Post record, so nothing shown.
+- [ ] Save, reopen → `lat`/`lng` still stored. Logged out, `/api/geocode.php` and `/api/pincode.php` → 401.
+
+## F04 Photos
+- [ ] On a real phone, add a ~6 MB photo from camera and from gallery → upright thumbnail, ≤600 KB, caption field.
+- [ ] Rename a .txt/.php file to .jpg and add it → rejected, with Retry / Remove.
+- [ ] Logged out, `/photo.php?id=N` → 403; another engineer → 403.
+- [ ] Units > 1: set caption and unit, reload → kept, upload order kept. Delete → gone.
+- [ ] 16th photo in a category is refused. Non-draft inspection: photos shown read-only.
+
+## F05 PDF report
+- [ ] Draft without photos or with a required field empty → Preview lists what is missing, no Confirm button.
+- [ ] Confirm & generate → download opens; file name `YCAB_Inspection_<Client>_<PIN>_<date>_v1.pdf`.
+- [ ] Open the PDF: matches preview, real logo shows, footer on every page, no footer-only page, no lat/lng.
+- [ ] Short report without photos renders on 1 page (render only: final submit needs photos).
+- [ ] Share on WhatsApp on a real phone → message + link; link opens logged out; expired link → 410.
+- [ ] Edit after final → generate → v2; office/admin can still download v1, engineer cannot. Photos read-only.

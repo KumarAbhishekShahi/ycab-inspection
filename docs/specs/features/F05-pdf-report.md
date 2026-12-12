@@ -1,6 +1,6 @@
 # F05 — PDF report: preview, final, share
 
-Status: Approved · Phase: 1 · Effort: 2–3 d · Depends on: F01, F03, F04 · Needs: logo file from client
+Status: In progress · Phase: 1 · Effort: 2–3 d · Depends on: F01, F03, F04 · Needs: logo file from client
 
 ## Why
 E1 (logo broken 21/21), E7 (orphan footer page), E8 (file names). Manual report making is the
@@ -36,4 +36,22 @@ content (fixes E7). Photos avoid page-break-inside. A4 portrait. Logo embedded a
 
 ## Files touched
 `public/preview.php` · `public/report.php` (download) · `public/r.php` (public signed link) ·
-`app/report.php` · `app/views/report_template.php` · `public/assets/brand/logo.png` · `vendor/` (Dompdf)
+`app/report.php` · `app/views/report_template.php` · `public/assets/brand/logo.png` · `vendor/` (Dompdf) ·
+`composer.json` · `composer.lock` · `public/inspection.php` (preview link, edit after final)
+
+## Plan → Tasks
+1. Vendor Dompdf (Composer in Docker, platform PHP 8.1).
+2. `report_template.php`: one template for preview and PDF; no lat/lng.
+3. `report.php`: data, blockers (F01 required fields, F04 photos), generate version, share link, send file.
+4. `preview.php`: preview, Confirm & generate (audit `finalise`), download, share, old versions.
+5. `report.php` (download) and `r.php` (public link: latest version, 410 when expired).
+6. `inspection.php`: preview link; fields editable after final, photos stay draft-only (F04).
+7. Verify AC-1…6.
+
+## Notes
+- Final submit needs the F01 required fields and materials to be complete, plus the F04 photos.
+- After final, fields stay editable; photos are locked (F04: "delete before final").
+- A share link serves the latest version. Tokens are random; only their hash is stored (migration 001).
+- "Persons met" is not printed (not in the layout above).
+- AC-1 logo: verified with a placeholder image; waits for the client file at `public/assets/brand/logo.png`.
+  Until then the report prints the company name as text.

@@ -1,6 +1,6 @@
 # F02 — Auto address + PIN
 
-Status: Approved · Phase: 1 · Effort: 1 d · Depends on: F01
+Status: Done · Phase: 1 · Effort: 1 d · Depends on: F01
 
 ## Why
 E2: PIN missing in 15/21 reports. Typing addresses on a phone is slow and error-prone.
@@ -27,11 +27,21 @@ E2: PIN missing in 15/21 reports. Typing addresses on a phone is slow and error-
 - AC-4 lat/lng saved with the inspection; never shown in the customer PDF.
 - AC-5 The proxy accepts only logged-in users and rate-limits (≥1 s between calls per user).
 
+## Plan → Tasks
+- [x] T1 `app/lib/http.php`: JSON GET (curl, 6 s), JSON replies, file-based rate limit.
+- [x] T2 `api/geocode.php`: POST + CSRF, login, 1 call/s per user, 1/s app-wide to Nominatim.
+- [x] T3 `api/pincode.php`: login, same per-user limit, returns "District, State".
+- [x] T4 Save/load `lat`,`lng` (columns exist); invalid values are dropped.
+- [x] T5 Form: button, status line, hidden lat/lng, OSM attribution.
+- [x] T6 `form.js`: geolocation (8 s), fill fields, PIN confirmation, fallback message.
+- [x] T7 `config.sample.php`: check geocoder settings (already present).
+
 ## Files touched
 `public/api/geocode.php` · `public/api/pincode.php` · `public/assets/form.js` · `app/lib/http.php` ·
-`config.sample.php` (geocoder settings)
+`config.sample.php` (geocoder settings) · `public/inspection.php` (button, lat/lng fields) ·
+`app/inspections.php` (save lat/lng)
 
 ## Test
 1. Desktop Chrome → DevTools → Sensors → set location (Gurugram) → button fills fields.
 2. Block location → message shown, manual entry works.
-3. Type 122098 → locality shown.
+3. Type 122001 → "Gurgaon, Haryana" shown. (India Post has no record for 122098: nothing shown, typed PIN kept.)

@@ -21,6 +21,7 @@ return [
     'health_key' => 'local-health-key',
 
     'max_upload_mb'   => 8,   // per photo, before server re-encode
+    'max_photos_per_category' => 15,
     'share_link_days' => 14,  // signed report links expire after this
 
     // F02 geocoding (verify provider usage policy before go-live)

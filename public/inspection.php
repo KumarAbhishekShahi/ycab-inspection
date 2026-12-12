@@ -3,6 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
 require APP_ROOT . '/app/lib/auth.php';
 require APP_ROOT . '/app/inspections.php';
+require APP_ROOT . '/app/lib/images.php';
+require APP_ROOT . '/app/report.php';
 require APP_ROOT . '/app/views/layout.php';
 
 $user = require_login();
@@ -12,7 +14,9 @@ if (isset($_GET['id'])) {
     $idParam = input($_GET, 'id');
     $row = require_inspection_access(ctype_digit($idParam) ? (int) $idParam : 0, $user);
 }
-$canEdit = in_array($user['role'], ['admin', 'engineer'], true) && ($row === null || $row['status'] === 'draft');
+$canEdit = in_array($user['role'], ['admin', 'engineer'], true) && ($row === null || in_array($row['status'], REPORT_EDITABLE, true));
+// F04: photos are locked once a report has been generated.
+$canEditPhotos = $canEdit && ($row === null || $row['status'] === 'draft');
 if ($row === null && !$canEdit) {
     forbid();
 }
@@ -21,7 +25,7 @@ $values = inspection_to_form($row);
 $materials = $row === null ? [] : inspection_materials_load((int) $row['id']);
 $errors = [];
 $step = (int) input($_GET, 'step');
-$step = isset(INSPECTION_SECTIONS[$step]) || $step === 7 ? $step : 1;
+$step = isset(INSPECTION_SECTIONS[$step]) || $step === 5 || $step === 7 ? $step : 1;
 
 if (is_post()) {
     csrf_check();
@@ -57,8 +61,9 @@ if (is_post()) {
             audit('inspection_edit', $user['id'], 'inspection', $id, $row['code'] . ' section ' . $section);
         }
         inspection_materials_save($id, $materials);
-        $_SESSION['flash'] = ['text' => 'Draft saved.'];
-        $next = [1 => 2, 2 => 3, 3 => 4, 4 => 6, 6 => 7][$section];
+        $_SESSION['flash'] = ['text' => ($row['status'] ?? 'draft') === 'draft' ? 'Draft saved.'
+            : 'Saved. Open the report to generate a new PDF version.'];
+        $next = [1 => 2, 2 => 3, 3 => 4, 4 => 5, 6 => 7][$section];
         redirect('/inspection.php?id=' . $id . '&step=' . $next);
     }
     $step = $section;
@@ -137,6 +142,37 @@ $saveButton = function (int $n) use ($canEdit): void {
       <div class="actions"><button name="section" value="<?= e($n) ?>">Save &amp; continue</button></div>
     <?php endif;
 };
+$photos = $row === null ? [] : photos_load((int) $row['id']);
+// Unit choices come from the saved inspection, so the upload API accepts exactly these.
+$photoUnits = inspection_unit_count(['units' => (string) ($row['units'] ?? '')]);
+
+/** One photo card; with a null photo, the blank one that photos.js copies. */
+$photoCard = function (?array $photo) use ($canEditPhotos, $photoUnits): void {
+    $id = $photo === null ? '' : (int) $photo['id'];
+    $unit = (int) ($photo['unit_no'] ?? 0);
+    ?>
+    <figure class="photo" data-photo="<?= e($id) ?>">
+      <img alt="Inspection photo" loading="lazy" <?= $photo === null ? '' : 'src="/photo.php?id=' . e($id) . '"' ?>>
+      <?php if ($canEditPhotos): ?>
+        <input type="text" data-caption maxlength="150" placeholder="Caption" aria-label="Caption" value="<?= e($photo['caption'] ?? '') ?>">
+        <?php if ($photoUnits > 1): ?>
+          <select data-unit aria-label="Unit">
+            <option value="0">All units</option>
+            <?php for ($n = 1; $n <= $photoUnits; $n++): ?>
+              <option value="<?= e($n) ?>" <?= $unit === $n ? 'selected' : '' ?>>Unit <?= e($n) ?></option>
+            <?php endfor; ?>
+          </select>
+        <?php endif; ?>
+        <button type="button" class="secondary" data-delete>Delete</button>
+        <div class="error" data-status role="status"></div>
+      <?php else: ?>
+        <figcaption><?= e($photo['caption'] ?? '') ?>
+          <?php if ($photoUnits > 1): ?><span class="muted"><?= e($unit ? 'Unit ' . $unit : 'All units') ?></span><?php endif; ?>
+        </figcaption>
+      <?php endif; ?>
+    </figure>
+    <?php
+};
 $title = $row === null ? 'New inspection' : ($row['code'] ?: '#' . $row['id']);
 
 layout_header($title, $user);
@@ -157,12 +193,24 @@ layout_header($title, $user);
       <summary>1. Client &amp; site</summary>
       <?php
       $field('client_name', 'text', ['maxlength' => 120, 'autocomplete' => 'off']);
+      if ($canEdit): ?>
+        <div class="actions"><button type="button" class="secondary" id="use-location">Use my location</button></div>
+        <div class="muted" id="location-status" role="status"></div>
+        <?php if (config('geocoder.provider', 'nominatim') === 'nominatim'): ?>
+          <div class="muted">Address lookup &copy; OpenStreetMap contributors</div>
+        <?php endif; ?>
+        <input type="hidden" name="lat" value="<?= e($values['lat']) ?>">
+        <input type="hidden" name="lng" value="<?= e($values['lng']) ?>">
+      <?php endif;
       $field('site_address', 'textarea', ['maxlength' => 500]);
       $field('persons_met', 'text', ['maxlength' => 200, 'autocomplete' => 'off']);
       $field('contact_phone', 'tel', ['maxlength' => 20, 'inputmode' => 'tel', 'autocomplete' => 'off']);
       $field('inspection_date', 'date', ['max' => date('Y-m-d')]);
       $field('inspection_time', 'time');
       $field('pin', 'text', ['maxlength' => 7, 'inputmode' => 'numeric', 'autocomplete' => 'off']);
+      ?>
+      <div class="muted" id="pin-place" role="status"></div>
+      <?php
       $saveButton(1);
       ?>
     </details>
@@ -237,6 +285,36 @@ layout_header($title, $user);
       <?php $saveButton(4); ?>
     </details>
 
+    <details class="card" <?= $sectionOpen(5) ? 'open' : '' ?>>
+      <summary>5. Photos</summary>
+      <?php if ($row === null): ?>
+        <p class="muted">Save section 1 first, then add photos.</p>
+      <?php else: ?>
+        <div id="photos" data-inspection="<?= e((int) $row['id']) ?>" data-limit="<?= e(photo_limit()) ?>">
+          <?php foreach (PHOTO_CATEGORIES as $category): ?>
+            <div data-category="<?= e($category) ?>">
+              <h2><?= e(option_label('photo_category', $category)) ?></h2>
+              <div class="photo-grid">
+                <?php foreach ($photos[$category] as $photo) { $photoCard($photo); } ?>
+              </div>
+              <?php if ($canEditPhotos): ?>
+                <div data-queue></div>
+                <label class="button secondary">Add photos
+                  <input type="file" class="offscreen" accept="image/*" multiple>
+                </label>
+              <?php elseif (!$photos[$category]): ?>
+                <p class="muted">Not captured</p>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+          <?php if ($canEditPhotos): ?>
+            <template id="photo-card"><?php $photoCard(null); ?></template>
+            <div class="actions"><button type="button" id="photos-done">Continue</button></div>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
+    </details>
+
     <details class="card" <?= $sectionOpen(6) ? 'open' : '' ?>>
       <summary>6. Remarks</summary>
       <?php
@@ -256,7 +334,12 @@ layout_header($title, $user);
   </fieldset>
   <input type="hidden" name="form_end" value="1">
 </form>
-<p><a class="button secondary" href="/index.php">Back to list</a></p>
-<script src="/assets/form.js" defer></script>
-<?php
+<p class="actions">
+  <?php if ($row !== null): ?><a class="button" href="/preview.php?id=<?= e((int) $row['id']) ?>">Preview report</a><?php endif; ?>
+  <a class="button secondary" href="/index.php">Back to list</a>
+</p>
+<script src="/assets/form.js?v=<?= e(filemtime(APP_ROOT . '/public/assets/form.js')) ?>" defer></script>
+<?php if ($canEditPhotos && $row !== null): ?>
+  <script src="/assets/photos.js?v=<?= e(filemtime(APP_ROOT . '/public/assets/photos.js')) ?>" defer></script>
+<?php endif;
 layout_footer();
