@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 /* F08: remote self-survey (no login, CR-0002). Needs lib/auth.php, inspections.php, lib/images.php. */
 
+require_once __DIR__ . '/ai/photo_check.php'; // F18
+
 const PC_CONSENT_VERSION = '2026-12-v2'; // change together with PC_CONSENT_TEXT
 const PC_CONSENT_TEXT = 'I agree that YOGa Clean Air (Yogan Solutions Pvt. Ltd.) may use these details and photos '
     . 'to assess the site and contact me. Photos may be checked by an automated AI service. '
@@ -180,11 +182,11 @@ function precheck_missing(array $v, array $photos): array
 }
 
 /**
- * CR-0002 outcome rules, in order. A suggestion only; staff decide. Rule 3 (AI photo check, F18)
- * is not built, so what would be REMOTE OK (rule 6) goes to STAFF REVIEW.
+ * CR-0002 outcome rules, in order. A suggestion only; staff decide. $ai is ai_summary() (rule 3);
+ * null means the photo check is off, so what would be REMOTE OK goes to STAFF REVIEW.
  * @return array{outcome: string, reasons: list<string>, pct: int}
  */
-function precheck_suggest(array $v, array $photos): array
+function precheck_suggest(array $v, array $photos, ?array $ai = null): array
 {
     ['list' => $missing, 'pct' => $pct] = precheck_missing($v, $photos);
     $result = fn (string $outcome, array $reasons): array => ['outcome' => $outcome, 'reasons' => $reasons, 'pct' => $pct];
@@ -194,6 +196,9 @@ function precheck_suggest(array $v, array $photos): array
     }
     if ($missing) {
         return $result('visit_insufficient', $missing);
+    }
+    if (($ai['status'] ?? '') === 'insufficient') {
+        return $result('visit_insufficient', $ai['reasons']);
     }
 
     $rooms = $v['room_list'] ?? [];
@@ -220,8 +225,62 @@ function precheck_suggest(array $v, array $photos): array
     if ($visit) {
         return $result('visit_technical', $visit);
     }
-    return $result('staff_review', ['All required answers and photos received and no technical reason to visit. '
-        . 'The automatic photo check is not available yet, so please look at the photos.']);
+    if (($ai['status'] ?? '') === 'sufficient') {
+        return $result('remote_ok', ['All required answers and photos received, the photos passed the automatic check '
+            . 'and there is no technical reason to visit.']);
+    }
+    return $result('staff_review', $ai['reasons']
+        ?? ['No technical reason to visit. The automatic photo check is off, so please look at the photos.']);
+}
+
+/** Links the photo checks to a saved pre-check and runs what can be run while the customer waits. */
+function precheck_ai_attach(int $id, array $values): void
+{
+    $provider = ai_provider();
+    if ($provider === null) {
+        return;
+    }
+    foreach (precheck_photos_load($id) as $photo) {
+        $context = ai_context($photo['slot'], $values['room_list'][(int) $photo['room_no']] ?? [], $values['outside_near']);
+        $job = ai_job($photo['file_path'], $context);
+        // Answers changed after the upload-time check: check again against what was sent.
+        $stale = $job['status'] !== 'queued' && json_decode((string) $job['context'], true) !== $context;
+        db()->prepare('UPDATE ai_jobs SET precheck_id = ?, photo_id = ?, file_path = ?, context = ?, status = ? WHERE id = ?')
+            ->execute([$id, $photo['id'], $photo['file_path'], json_encode($context), $stale ? 'queued' : $job['status'], $job['id']]);
+        db()->prepare('UPDATE ai_checks SET precheck_id = ?, photo_id = ? WHERE file_key = ?')
+            ->execute([$id, $photo['id'], $job['file_key']]);
+    }
+    $timeout = max(1, (int) config('ai.inline_timeout', 8));
+    $until = microtime(true) + $timeout;
+    $stmt = db()->prepare("SELECT * FROM ai_jobs WHERE precheck_id = ? AND status = 'queued' ORDER BY id");
+    $stmt->execute([$id]);
+    foreach ($stmt->fetchAll() as $job) {
+        if (microtime(true) >= $until) {
+            break; // the worker does the rest
+        }
+        ai_run($job, $provider, (int) max(1, ceil($until - microtime(true))), true);
+    }
+}
+
+/** Re-applies the rules once photo checks finish. A pre-check staff have decided is left alone. */
+function precheck_refresh_outcome(int $id): ?string
+{
+    $stmt = db()->prepare('SELECT * FROM prechecks WHERE id = ?');
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!$row || $row['decision'] !== null) {
+        return $row['outcome'] ?? null;
+    }
+    $values = array_map(fn (mixed $x): string => (string) $x, $row);
+    $values['prefers_visit'] = $row['client_prefers_visit'] ? '1' : '';
+    $values['room_list'] = precheck_rooms_load($id);
+    $photos = precheck_photos_load($id);
+    $keys = array_map(fn (array $p): string => "{$p['slot']}:{$p['room_no']}", $photos);
+    $ai = ai_provider() === null ? null : ai_summary($photos, count($values['room_list']));
+    $suggest = precheck_suggest($values, $keys, $ai);
+    db()->prepare('UPDATE prechecks SET outcome = ?, outcome_reasons = ?, completeness_pct = ? WHERE id = ? AND decision IS NULL')
+        ->execute([$suggest['outcome'], json_encode($suggest['reasons']), $suggest['pct'], $id]);
+    return $suggest['outcome'];
 }
 
 function precheck_ip_hash(): string
@@ -371,7 +430,8 @@ function precheck_save(array $values, array $photos, string $ref, ?int $linkId):
                 unset($photos[$key]);
             }
         }
-        $suggest = precheck_suggest($values, array_keys($photos));
+        $suggest = precheck_suggest($values, array_keys($photos),
+            ai_provider() === null ? null : ['status' => 'pending', 'reasons' => ['The automatic photo check has not finished yet.']]);
         $columns = [];
         foreach (PC_FIELDS as $field) {
             $columns[$field] = $values[$field] === '' ? null : $values[$field];
@@ -409,7 +469,6 @@ function precheck_save(array $values, array $photos, string $ref, ?int $linkId):
             $insert->execute([$id, $slot, $room, $target, $photo['width'], $photo['height'], $photo['bytes']]);
         }
         db()->commit();
-        return ['id' => $id, 'code' => $code, 'outcome' => $suggest['outcome']];
     } catch (Throwable $ex) {
         if (db()->inTransaction()) {
             db()->rollBack();
@@ -421,6 +480,16 @@ function precheck_save(array $values, array $photos, string $ref, ?int $linkId):
     } finally {
         db()->query("SELECT RELEASE_LOCK('ycab_pc_code')");
     }
+
+    // Outside the lock and the transaction: the pre-check is saved whatever the photo check does.
+    $outcome = $suggest['outcome'];
+    try {
+        precheck_ai_attach($id, $values);
+        $outcome = precheck_refresh_outcome($id) ?? $outcome;
+    } catch (Throwable $ex) {
+        error_log("precheck_save: photo check for $code failed: " . $ex->getMessage());
+    }
+    return ['id' => $id, 'code' => $code, 'outcome' => $outcome];
 }
 
 /** One email per new pre-check, without customer details. A failure is only logged. */

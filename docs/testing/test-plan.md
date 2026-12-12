@@ -65,3 +65,11 @@ iPhone SE (375 px).
 - [ ] Personal link resumes on a second device; used link → "no longer active".
 - [ ] 6th quick submit blocked; under 10 s and honeypot rejected; logged out photo URL → 403.
 - [ ] New pre-check email arrives (production).
+
+## F18 AI photo check (fake provider)
+- [ ] Real phone photos: sharp ones (also a plain wall or socket) are not called blurred or dark; bad ones are.
+- [ ] `all_ok` → each tile "Photo looks good" → "Remote OK". A black photo → "too dark" tip, no provider call.
+- [ ] `ai.fake_scenario` = `insufficient` / `contradiction` → "Visit: information insufficient" with reasons; `error` → "Staff review".
+- [ ] `ai.daily_cap` = 2, three photos → third stays queued until the cap is raised and the worker runs.
+- [ ] Two `php scripts/ai_worker.php` at once → the second exits.
+- [ ] Staff page: verdicts and summary shown; "AI wrong" marks the check.

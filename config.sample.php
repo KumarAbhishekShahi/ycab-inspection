@@ -29,6 +29,17 @@ return [
     'company_whatsapp'      => '',  // digits with country code, e.g. 919800000000 (empty = button hidden)
     'privacy_url'           => '',  // privacy notice linked from the consent box
 
+    // F18 AI photo check. Worker cron: */3 * * * * php <app>/scripts/ai_worker.php
+    'ai' => [
+        'provider'       => 'fake',   // 'fake' (no network), 'off', or a real adapter (none yet, ADR-0007)
+        'api_key'        => '',
+        'model'          => '',
+        'daily_cap'      => 300,      // provider calls per day
+        'per_minute'     => 15,
+        'inline_timeout' => 8,        // seconds the customer's page waits
+        'fake_scenario'  => 'all_ok', // all_ok | insufficient | contradiction | error
+    ],
+
     // F02 geocoding (verify provider usage policy before go-live)
     'geocoder' => [
         'provider'   => 'nominatim',             // 'nominatim' or 'google'

@@ -126,5 +126,17 @@ return [
         'staff_review'       => 'Staff review',
         'remote_ok'          => 'Remote OK',
     ],
-    'pc_status'     => ['new' => 'New', 'reviewed' => 'Reviewed', 'converted' => 'Converted', 'closed' => 'Closed'],
+    // F18 AI photo check. 'ai_issue' texts are the tips shown to the customer.
+    'ai_verdict' => ['ok' => 'OK', 'retake' => 'Retake', 'doubt' => 'Does not match the answers',
+        'error' => 'Not checked (error)', 'pending' => 'Waiting to be checked'],
+    'ai_issue' => [
+        'too_small'          => 'The photo is too small. Use your camera and send the original photo.',
+        'too_dark'           => 'The photo is too dark. Switch on the lights or take it in daylight.',
+        'blurry'             => 'The photo is blurred. Hold the phone still and tap to focus.',
+        'subject_cut_off'    => 'Part of it is cut off. Step back so the whole thing is visible.',
+        'not_window'         => 'We cannot see the window or balcony. Please photograph it from inside.',
+        'socket_not_visible' => 'We cannot see the power socket. Please photograph the socket and the wall.',
+        'wrong_subject'      => 'This does not look like the photo asked for. Please check the example.',
+    ],
+    'pc_status'     =>['new' => 'New', 'reviewed' => 'Reviewed', 'converted' => 'Converted', 'closed' => 'Closed'],
 ];

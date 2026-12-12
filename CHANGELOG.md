@@ -2,6 +2,12 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — F18: AI photo check (fake provider)
+- Photos are checked for size, darkness and blur, then by the AI provider; the customer sees retake tips on `/check`.
+- A clean pre-check can now be suggested "Remote OK"; bad or doubtful photos give "Visit: information insufficient".
+- Staff pre-check page shows per-photo verdicts, a summary and "AI wrong".
+- Migration `004_ai_checks.sql`, new config `ai.*`, cron `scripts/ai_worker.php`. No real AI provider yet (ADR-0007).
+
 ## 2026-12-12 — F08: Remote self-survey (CR-0002)
 - `/check` is now a step-by-step survey: property details, up to 10 rooms, guided photos, "I prefer a physical
   inspection", missing-answer list before sending, autosave, personal links resume.

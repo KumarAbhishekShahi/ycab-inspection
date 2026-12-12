@@ -1,6 +1,6 @@
 # F18 — AI photo check (free vision LLM, fake provider first)
 
-Status: Approved (build after the F08 CR-0002 changes) · Phase: 2 (with F08) · Effort: 3–4 d · Depends on: F08, F04
+Status: In progress (fake provider built 2026-12-12; real adapter and F11 metric pending) · Phase: 2 (with F08) · Effort: 3–4 d · Depends on: F08, F04
 Source: `docs/specs/changes/CR-0002-remote-self-survey-and-ai-photo-check.md`
 
 ## Why
@@ -114,6 +114,21 @@ staff_flag_wrong, created_at.
 `public/precheck.php` (staff view) `app/prechecks.php` (rule 3 + summary) `app/options.php`
 (`ai_verdict`, issue labels/tips) `config.sample.php` (`ai.*`) `db/migrations/004_ai_checks.sql`
 `tests/fixtures/ai_fake_map.json` `docs/decisions/ADR-0007-ai-provider.md`
+
+## Plan → Tasks
+This build is **fake provider only**; the real adapter waits for the ADR-0007 choice.
+1. Migration 004, `ai.*` config, verdict/issue labels.
+2. Provider interface + factory, FakeProvider, prompt, fixture map.
+3. `photo_check.php`: local quality check, jobs, caps, validation, verdict, summary.
+4. Inline endpoint and `check.js` tile result.
+5. Rule 3 in `prechecks.php`; outcome refreshed when late checks finish.
+6. Cron worker.
+7. Staff view with "AI wrong"; agreement query for F11.
+8. ADR-0007 (open), verify.
+
+Build notes: a photo is checked before the pre-check exists, so `ai_jobs`/`ai_checks` are keyed by
+the photo's random file name (`file_key`) and linked to `photo_id`/`precheck_id` on send.
+One `ai_checks` row per provider call; local rejections are stored with provider `local`.
 
 ## Test
 1. Fake `all_ok`: complete a pre-check with good photos → each photo ✓ → outcome REMOTE OK (if rules pass).

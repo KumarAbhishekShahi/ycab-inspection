@@ -202,6 +202,25 @@
     }, function () { throw new Error('No connection. Please try again.'); });
   }
 
+  // F18: advice on the photo just sent. Outside the upload queue, so it never holds up Send.
+  function check(slot, status, stale) {
+    var body = new FormData(form);
+    body.append('slot', slot);
+    status.textContent = 'Photo added ✓ Checking…';
+    fetch('/api/ai_check.php', { method: 'POST', body: body }).then(function (response) {
+      return response.ok ? response.json() : {};
+    }).catch(function () { return {}; }).then(function (reply) {
+      if (stale()) return;
+      var text = 'Photo added ✓';
+      if (reply.status === 'ok') text = 'Photo looks good ✓';
+      else if (reply.status === 'retake') text = 'Please retake: ' + reply.tip;
+      else if (reply.status === 'doubt') text = 'Photo added. It may not match your answer for this room, please check both.';
+      else if (reply.status === 'pending' || reply.status === 'error') text = 'Photo added ✓ We will check it shortly.';
+      status.className = reply.status === 'retake' || reply.status === 'doubt' ? 'error' : 'muted';
+      status.textContent = text;
+    });
+  }
+
   all('[data-slot]').forEach(function (tile) {
     var slot = tile.getAttribute('data-slot');
     var input = tile.querySelector('input[type=file]');
@@ -209,8 +228,10 @@
     var image = tile.querySelector('img');
     var remove = tile.querySelector('[data-remove]');
     var add = tile.querySelector('[data-add]');
+    var version = 0; // a late reply about a replaced photo is ignored
 
     function run(message, job, done) {
+      version++;
       busy++;
       status.className = 'muted';
       status.textContent = message;
@@ -241,6 +262,8 @@
         image.hidden = false;
         remove.hidden = false;
         add.textContent = 'Change photo';
+        var mine = version;
+        check(slot, status, function () { return mine !== version; });
       });
     });
 

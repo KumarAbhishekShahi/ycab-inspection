@@ -3,16 +3,16 @@
 Last updated: 2026-12-12
 
 ## Where we are
-- DONE: F00, F06, F01, F03, F02, F04 (committed).
+- DONE: F00, F06, F01, F03, F02, F04 (committed). Nothing deployed; not tested on a real phone.
 - F05 report committed; needs the real logo (client file). PDF layout not yet checked by eye.
-- F08 incl. CR-0002 built and tested on Docker (port 8090), NOT committed. Pending: AC-2 timed test, real email.
-- Nothing deployed; not tested on a real phone.
+- F08 incl. CR-0002 committed. Pending: AC-2 timed test, real email.
+- F18 built with the fake provider, tested on Docker, NOT committed. AC-1 partial (no real adapter), AC-10 not done (needs F11).
 ## Next up
-1. Commit and push `main`. On deploy run `scripts/migrate.php` first (002 + 003).
+1. Commit and push `main`. On deploy run `scripts/migrate.php` first (002–004); cron `scripts/ai_worker.php` every 3 min.
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
 4. Check a generated PDF by eye (F05), including a remote one.
-5. `/feature F18` (AI photo check, fake provider first).
+5. F18: calibrate blur/dark limits on real phone photos; choose a provider (ADR-0007); "extra trip" metric with F11.
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
 - ★ Subdomain to use (assumed `inspect.thefinalleap.top`).
@@ -22,9 +22,9 @@ Last updated: 2026-12-12
 - F08: should glass "Don't know" block REMOTE OK? May a remote report be generated with no photos in it (current: yes)?
 - May photos be changed after the report is final? (now locked)
 - Who receives the material list? Should customers receive the report PDF (WhatsApp link or email)?
-- Meaning of "LHS/RHS". Should admins be able to reactivate a deactivated user? (not built)
+- Meaning of "LHS/RHS"? Should admins be able to reactivate a deactivated user? (not built)
 ## Known risks
+- F18 fake approves any sharp, bright photo: "Remote OK" proves nothing about content. Use `ai.provider = off` on production until a real provider is chosen.
 - PDF font has no Devanagari: Hindi text in names/remarks would not print correctly.
-- Before go-live: check Nominatim / India Post usage terms; set `geocoder` in production `config.php`.
-- Set `max_input_vars` to 3000 in cPanel; check `/health.php` upload limits; `mail()` must work on the host.
+- Before go-live: check Nominatim / India Post usage terms; set `geocoder` in production `config.php`. Set `max_input_vars` to 3000 in cPanel; check `/health.php` upload limits; `mail()` must work on the host.
 - Idle session may expire (~24 min), losing typed values. Real client (HNI) data never goes into git.

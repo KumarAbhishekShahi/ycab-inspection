@@ -55,6 +55,10 @@ if (is_post()) {
             $error = 'This pre-check is already converted.';
         }
         $done = 'Draft inspection created.';
+    } elseif ($action === 'ai_wrong') {
+        db()->prepare('UPDATE ai_checks SET staff_flag_wrong = 1 WHERE id = ? AND precheck_id = ?')
+            ->execute([(int) input($_POST, 'check'), $id]);
+        $done = 'Marked as AI wrong.';
     } elseif ($action === 'delete') {
         precheck_delete($row, $user['id']);
         $_SESSION['pc_flash'] = 'Pre-check deleted.';
@@ -85,6 +89,8 @@ $roomLabels = ['name' => 'Name', 'size' => 'Size', 'vent_point' => 'Unit could g
     'opening' => 'Opening size', 'reachable' => 'Outside reachable', 'socket_distance' => 'Power socket'];
 $photos = precheck_photos_load($id);
 $rooms = precheck_rooms_load($id);
+$checks = ai_results(array_map(fn (array $p): string => ai_file_key($p['file_path']), $photos));
+$summary = $checks ? ai_summary($photos, count($rooms)) : null;
 
 layout_header($row['code'], $user);
 ?>
@@ -165,11 +171,31 @@ layout_header($row['code'], $user);
 
 <div class="card">
   <h2>Photos</h2>
+  <?php if ($summary !== null): ?>
+    <p><strong>Automatic check: <?= e(ucfirst($summary['status'])) ?></strong> <span class="muted">(advice only)</span></p>
+    <?php if ($summary['reasons']): ?><ul><?php foreach ($summary['reasons'] as $reason): ?><li><?= e($reason) ?></li><?php endforeach; ?></ul><?php endif; ?>
+  <?php endif; ?>
   <div class="photo-grid">
     <?php foreach ($photos as $photo): ?>
       <figure class="photo">
         <a href="/precheck.php?photo=<?= e($photo['id']) ?>"><img src="/precheck.php?photo=<?= e($photo['id']) ?>" alt="" loading="lazy"></a>
         <figcaption><?= (int) $photo['room_no'] > 0 ? 'Room ' . e($photo['room_no']) . ': ' : '' ?><?= e(option_label('pc_photo_slot', $photo['slot'])) ?></figcaption>
+        <?php $check = $checks[ai_file_key($photo['file_path'])] ?? null; if ($check !== null): ?>
+          <div class="<?= in_array($check['verdict'], ['retake', 'doubt'], true) ? 'error' : 'muted' ?>">AI: <?= e(option_label('ai_verdict', $check['verdict'])) ?>
+            <?php foreach (json_decode((string) ($check['issues'] ?? ''), true) ?: [] as $issue): ?> · <?= e(str_replace('_', ' ', $issue)) ?><?php endforeach; ?>
+            <?php foreach (json_decode((string) ($check['contradictions'] ?? ''), true) ?: [] as $c): ?>
+              <br>Says <?= e(str_replace('_', ' ', $c['answer'])) ?>, photo shows <?= e(str_replace('_', ' ', $c['observed'])) ?> (<?= e(round(100 * $c['confidence'])) ?>%)
+            <?php endforeach; ?>
+          </div>
+          <?php if ($isStaff && isset($check['id']) && $check['verdict'] !== 'pending'): ?>
+            <?php if ($check['staff_flag_wrong']): ?><div class="muted">Marked as AI wrong</div><?php else: ?>
+              <form method="post" action="/precheck.php?id=<?= e($id) ?>">
+                <?= csrf_field() ?><input type="hidden" name="action" value="ai_wrong"><input type="hidden" name="check" value="<?= e($check['id']) ?>">
+                <button class="secondary">AI wrong</button>
+              </form>
+            <?php endif; ?>
+          <?php endif; ?>
+        <?php endif; ?>
       </figure>
     <?php endforeach; ?>
   </div>
