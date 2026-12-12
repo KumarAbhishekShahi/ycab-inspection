@@ -1,6 +1,6 @@
 # F02 — Auto address + PIN
 
-Status: Spec · Phase: 1 · Effort: 1 d · Depends on: F01
+Status: Approved · Phase: 1 · Effort: 1 d · Depends on: F01
 
 ## Why
 E2: PIN missing in 15/21 reports. Typing addresses on a phone is slow and error-prone.

@@ -7,12 +7,12 @@ write the others from `docs/specs/_template-feature.md` when picked up.
 | ID | Feature | Phase | Fixes | Why at this position | Effort | Status |
 |---|---|---|---|---|---|---|
 | F00 | Foundation: skeleton, health check, DB migration, deploy, CI | 0 | — | Everything else needs it; proves hosting limits early | 1 d | Done |
-| F01 | Mobile inspection form: all fields, dropdowns, validation, drafts | 1 | E2–E4, E6 | Replaces today's form on the visit that already happens; biggest data win, no customer change | 2–3 d | Spec |
+| F01 | Mobile inspection form: all fields, dropdowns, validation, drafts | 1 | E2–E4, E6 | Replaces today's form on the visit that already happens; biggest data win, no customer change | 2–3 d | Done |
 | F02 | Auto address + PIN (GPS → reverse geocode; PIN lookup) with manual edit | 1 | E2 | 15/21 reports missing PIN; tiny effort once F01 exists | 1 d | Spec |
-| F03 | Installation section + structured materials checklist | 1 | E5 | Stores can pick material from the report; avoids wrong/missing items at install | 1–2 d | Spec |
+| F03 | Installation section + structured materials checklist | 1 | E5 | Stores can pick material from the report; avoids wrong/missing items at install | 1–2 d | Done |
 | F04 | Photos: 3 categories, multi-upload, in-browser compression, captions, unit label | 1 | E9 (partly) | Photos are the evidence for every install decision; compression keeps hosting cheap | 2 d | Spec |
 | F05 | PDF report in current layout + preview + final + standard file name + wa.me share | 1 | E1, E7, E8 | The visible output; removes manual report making (hours → minutes) | 2–3 d | Spec |
-| F06 | Login (admin/engineer/office) + inspections list & search | 1 | — | Needed to protect HNI data and find reports; kept minimal | 1–2 d | Spec |
+| F06 | Login (admin/engineer/office) + inspections list & search | 1 | — | Needed to protect HNI data and find reports; kept minimal | 1–2 d | Done |
 | F07 | Status tracking Lead→…→Closed with history | 2 | No tracking | First real "CRM" value with no extra tool | 1–2 d | Todo |
 | F08 | Customer pre-survey link (photos, optional floor plan/video link), expiring, forwardable, DPDP consent | 2 | Visit lag | Enables option G; run the pilot | 2–3 d | Todo |
 | F09 | In-browser photo annotation (box, arrow, text) | 2 | E9 | Standardises the "mark the install point" habit | 1–2 d | Todo |

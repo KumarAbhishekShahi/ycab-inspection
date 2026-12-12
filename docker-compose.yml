@@ -3,7 +3,7 @@ services:
   app:
     build: ./docker
     ports:
-      - "8080:80"
+      - "8090:80"
     volumes:
       - ./:/var/www/html
     depends_on:

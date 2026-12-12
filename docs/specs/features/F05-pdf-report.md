@@ -1,6 +1,6 @@
 # F05 — PDF report: preview, final, share
 
-Status: Spec · Phase: 1 · Effort: 2–3 d · Depends on: F01, F03, F04 · Needs: logo file from client
+Status: Approved · Phase: 1 · Effort: 2–3 d · Depends on: F01, F03, F04 · Needs: logo file from client
 
 ## Why
 E1 (logo broken 21/21), E7 (orphan footer page), E8 (file names). Manual report making is the

@@ -1,6 +1,6 @@
 # F03 — Installation requirements + materials checklist
 
-Status: Spec · Phase: 1 · Effort: 1–2 d · Depends on: F01
+Status: Done · Phase: 1 · Effort: 1–2 d · Depends on: F01
 
 ## Why
 E5: the bill of materials is free text in Remarks with 3–4 spellings per item, so stores can't plan
@@ -38,4 +38,23 @@ feed F10 job card and F14 quote).
 `inspections` columns (installation fields) + `inspection_materials` (migration 001).
 
 ## Files touched
-`public/inspection.php` (section 4) · `app/inspections.php` · `public/assets/form.js` · `app/options.php`
+`public/inspection.php` (section 4) · `app/inspections.php` · `public/assets/form.js` · `app/options.php` ·
+`public/assets/app.css` (checkboxes)
+
+## Decisions
+- Required when section 4 is saved: Installation Type, Mounting Type, Cutting, Glass Replacement,
+  Custom Grill, Ducting; Glass Type / Ducting Type only when the answer is Yes. The rest is optional.
+- Cutting "None" cannot be combined with other choices. "Install now" cannot exceed total units.
+- Materials: quantity up to 2 decimals. With 1 unit, or "Same for all units" ON, `unit_no` = 0.
+
+## Plan → Tasks
+1. [x] Section 4 fields: validate, save, load
+2. [x] Materials: validate, save per unit, load
+3. [x] Section 4 form + show/hide (form.js, app.css)
+4. [x] Verify AC-1…5 and re-run F01 checks
+
+## Test
+1. Save section 4 with Ducting = No → no Ducting Type shown or asked; with Yes → required.
+2. Tick an item without qty (and size where asked) → error; fill it → saved and reloads.
+3. Units = 2, "Same for all units" OFF → one checklist per unit; values stay with their unit.
+4. Add an item to `materials` in `options.php` → it appears with no other change.

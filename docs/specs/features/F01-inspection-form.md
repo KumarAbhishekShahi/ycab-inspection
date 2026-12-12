@@ -1,6 +1,6 @@
 # F01 — Mobile inspection form
 
-Status: Spec · Phase: 1 · Effort: 2–3 d · Depends on: F00, F06 (login; build F06 first or stub the user)
+Status: Done · Phase: 1 · Effort: 2–3 d · Depends on: F00, F06 (login; build F06 first or stub the user)
 
 ## Why
 E2 (PIN missing 15/21), E3 (contact missing 14/21), E4 ("12:00 am" defaults), E6 (mixed inspector
@@ -44,14 +44,23 @@ the customer. Quick win #1.
 
 ## Files touched
 `public/inspection.php` (form, ?id= for edit) · `app/inspections.php` (validate/save/load) ·
-`app/views/layout.php` · `public/assets/app.css` · `public/assets/form.js` · `app/options.php` (read)
+`app/views/layout.php` · `public/assets/app.css` · `public/assets/form.js` · `app/options.php` (read) ·
+`public/index.php` (New button, links)
+
+## Decisions (2026-12-12)
+- Sealing values used as in `options.php` (still [A]).
+- Engineers create/edit their own, admins any, office read-only. Only drafts are editable.
+- Status stays `draft` after the last section (no Submit until F05).
+- "Inspected By" = the user who created the inspection; later edits do not change it.
+- One form: any section's button saves all valid fields. Required: section 1, the saved section,
+  and anything already stored.
 
 ## Plan → Tasks
-1. [ ] Layout + CSS (mobile-first, sections as collapsible cards)
-2. [ ] `inspections_validate(array): array $errors` + normalisers (phone, PIN)
-3. [ ] Save/load draft; code generator
-4. [ ] Form page with errors + CSRF
-5. [ ] Manual test on phone viewport; add to test plan
+1. [x] Layout + CSS (mobile-first, sections as collapsible cards)
+2. [x] `inspections_validate(): array $errors` + normalisers (phone, PIN)
+3. [x] Save/load draft; code generator; audit (F06 AC-6)
+4. [x] Form page with errors + CSRF + access check (F06 AC-3); list links
+5. [x] Test incl. 375 px viewport; add to test plan
 
 ## Test
 1. Fill all fields on a phone viewport → save → reopen → values intact.

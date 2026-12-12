@@ -1,25 +1,115 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
-// Placeholder home page. F06 replaces this with login + inspections list.
-?><!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>YCAB Inspection</title>
-  <style>
-    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;color:#1f2937;background:#f8fafc}
-    .card{max-width:520px;margin:40px auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-    h1{font-size:1.25rem;margin:0 0 8px} p{color:#4b5563;line-height:1.5}
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Inspection Report – YOGa Clean Air Bubble (Y-CAB)</h1>
-    <p>Site inspection app — Phase 1 is being built.</p>
-    <p><small>Environment: <?= e(config('app_env')) ?> · <?= e(date('j M Y, h:i a')) ?></small></p>
+require APP_ROOT . '/app/lib/auth.php';
+require APP_ROOT . '/app/views/layout.php';
+
+$user = require_login();
+$isEngineer = $user['role'] === 'engineer';
+const PER_PAGE = 25;
+
+$filters = [];
+foreach (['q', 'status', 'engineer', 'from', 'to'] as $key) {
+    $filters[$key] = input($_GET, $key);
+}
+
+$where = [];
+$args = [];
+if ($isEngineer) {
+    $where[] = '(i.inspector_id = ? OR i.created_by = ?)';
+    array_push($args, $user['id'], $user['id']);
+}
+if ($filters['q'] !== '') {
+    $like = '%' . addcslashes($filters['q'], '%_\\') . '%';
+    $where[] = '(i.client_name LIKE ? OR i.contact_phone LIKE ? OR i.pin LIKE ? OR i.code LIKE ?)';
+    array_push($args, $like, $like, $like, $like);
+}
+if (isset(options('status')[$filters['status']])) {
+    $where[] = 'i.status = ?';
+    $args[] = $filters['status'];
+}
+if (!$isEngineer && ctype_digit($filters['engineer'])) {
+    $where[] = 'i.inspector_id = ?';
+    $args[] = (int) $filters['engineer'];
+}
+foreach (['from' => ['>=', '00:00:00'], 'to' => ['<=', '23:59:59']] as $key => [$op, $time]) {
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters[$key])) {
+        $where[] = "COALESCE(i.inspected_at, i.created_at) $op ?";
+        $args[] = $filters[$key] . ' ' . $time;
+    }
+}
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+$stmt = db()->prepare('SELECT COUNT(*) FROM inspections i' . $whereSql);
+$stmt->execute($args);
+$total = (int) $stmt->fetchColumn();
+$pages = max(1, (int) ceil($total / PER_PAGE));
+$page = min($pages, max(1, (int) input($_GET, 'page')));
+
+$stmt = db()->prepare(
+    'SELECT i.id, i.code, i.status, i.client_name, i.contact_phone, i.pin, i.inspected_at, u.name AS engineer
+       FROM inspections i LEFT JOIN users u ON u.id = i.inspector_id' . $whereSql .
+    ' ORDER BY i.created_at DESC, i.id DESC LIMIT ' . PER_PAGE . ' OFFSET ' . (($page - 1) * PER_PAGE)
+);
+$stmt->execute($args);
+$rows = $stmt->fetchAll();
+
+$engineers = $isEngineer ? [] : db()->query("SELECT id, name FROM users WHERE role = 'engineer' OR id IN (SELECT inspector_id FROM inspections) ORDER BY name")->fetchAll();
+
+$pageUrl = fn (int $p): string => '/index.php?' . http_build_query(array_filter($filters, 'strlen') + ['page' => $p]);
+
+layout_header('Inspections', $user);
+?>
+<h1>Inspections</h1>
+<?php if ($user['role'] !== 'office'): ?><p><a class="button" href="/inspection.php">New inspection</a></p><?php endif; ?>
+<form class="card" method="get" action="/index.php">
+  <label for="q">Search client, phone, PIN or code</label>
+  <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">All</option>
+    <?php foreach (options('status') as $code => $label): ?>
+      <option value="<?= e($code) ?>" <?= $filters['status'] === $code ? 'selected' : '' ?>><?= e($label) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <?php if (!$isEngineer): ?>
+    <label for="engineer">Engineer</label>
+    <select id="engineer" name="engineer">
+      <option value="">All</option>
+      <?php foreach ($engineers as $eng): ?>
+        <option value="<?= e($eng['id']) ?>" <?= $filters['engineer'] === (string) $eng['id'] ? 'selected' : '' ?>><?= e($eng['name']) ?></option>
+      <?php endforeach; ?>
+    </select>
+  <?php endif; ?>
+  <label for="from">From date</label>
+  <input type="date" id="from" name="from" value="<?= e($filters['from']) ?>">
+  <label for="to">To date</label>
+  <input type="date" id="to" name="to" value="<?= e($filters['to']) ?>">
+  <div class="actions">
+    <button>Search</button>
+    <a class="button secondary" href="/index.php">Clear</a>
   </div>
-</body>
-</html>
+</form>
+
+<p class="muted"><?= e($total) ?> found</p>
+<?php foreach ($rows as $row): ?>
+  <div class="card">
+    <a class="title-link" href="/inspection.php?id=<?= e($row['id']) ?>"><?= e($row['client_name'] ?: 'Not captured') ?></a>
+    <div><?= e(option_label('status', $row['status'])) ?></div>
+    <div class="muted">
+      <?= e($row['code'] ?: '#' . $row['id']) ?> · <?= e($row['contact_phone'] ?: 'No phone') ?> · PIN <?= e($row['pin'] ?: 'Not captured') ?><br>
+      <?= e(fmt_datetime($row['inspected_at'])) ?> · <?= e($row['engineer'] ?: 'No engineer') ?>
+    </div>
+  </div>
+<?php endforeach; ?>
+<?php if (!$rows): ?><div class="card">No inspections found.</div><?php endif; ?>
+
+<?php if ($pages > 1): ?>
+  <nav class="actions">
+    <?php if ($page > 1): ?><a class="button secondary" href="<?= e($pageUrl($page - 1)) ?>">Previous</a><?php endif; ?>
+    <span class="muted">Page <?= e($page) ?> of <?= e($pages) ?></span>
+    <?php if ($page < $pages): ?><a class="button secondary" href="<?= e($pageUrl($page + 1)) ?>">Next</a><?php endif; ?>
+  </nav>
+<?php endif; ?>
+<?php
+layout_footer();

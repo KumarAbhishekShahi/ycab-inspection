@@ -1,6 +1,6 @@
 # F06 — Login + inspections list
 
-Status: Spec · Phase: 1 · Effort: 1–2 d · Depends on: F00 · Build before or with F01
+Status: Done · Phase: 1 · Effort: 1–2 d · Depends on: F00 · Build before or with F01
 
 ## Why
 Inspection data is HNI personal data (addresses, contacts, home photos). It must be behind a login.
@@ -23,3 +23,28 @@ The list gives office staff one place to find any report — today they search W
 ## Files touched
 `public/login.php` · `public/logout.php` · `public/index.php` (list) · `public/admin/users.php` ·
 `app/lib/auth.php` · `app/lib/audit.php` · `app/views/layout.php`
+
+## Plan
+Username = staff email. User is re-read from the DB on every request, so deactivation and password
+reset end open sessions. First admin comes from `scripts/create_user.php`. Newest = `created_at`;
+date filter = inspection date (created date if not captured). "Own" = inspector or creator.
+No migration needed.
+
+## Tasks
+- [x] `audit.php`: write to `audit_log`
+- [x] `auth.php`: login + lockout, session, `require_login/role`, inspection access check
+- [x] `layout.php`: mobile-first header/footer
+- [x] `login.php`, `logout.php`
+- [x] `admin/users.php`: add, deactivate, reset password
+- [x] `index.php`: scoped list, search, filters, 25 per page
+- [x] Verify AC-1…6 locally
+
+AC-3 and AC-6 (create/edit) were completed with F01. AC-6 "finalise" goes with F05, which adds that action.
+
+## Test
+- [ ] 5 wrong passwords lock that email for 15 min; other users can still log in.
+- [ ] Admin adds a user; temporary password shows once and works.
+- [ ] Reset password and Deactivate end that user's open session; deactivated user cannot log in.
+- [ ] Engineer sees only own inspections and no Users link; office sees all.
+- [ ] Search by client, phone, PIN, code; filter by status, engineer, dates; 25 per page.
+- [ ] Engineer changing `?id=` to another's inspection gets 403; create/edit/finalise audited.

@@ -1,0 +1,262 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../app/bootstrap.php';
+require APP_ROOT . '/app/lib/auth.php';
+require APP_ROOT . '/app/inspections.php';
+require APP_ROOT . '/app/views/layout.php';
+
+$user = require_login();
+
+$row = null;
+if (isset($_GET['id'])) {
+    $idParam = input($_GET, 'id');
+    $row = require_inspection_access(ctype_digit($idParam) ? (int) $idParam : 0, $user);
+}
+$canEdit = in_array($user['role'], ['admin', 'engineer'], true) && ($row === null || $row['status'] === 'draft');
+if ($row === null && !$canEdit) {
+    forbid();
+}
+
+$values = inspection_to_form($row);
+$materials = $row === null ? [] : inspection_materials_load((int) $row['id']);
+$errors = [];
+$step = (int) input($_GET, 'step');
+$step = isset(INSPECTION_SECTIONS[$step]) || $step === 7 ? $step : 1;
+
+if (is_post()) {
+    csrf_check();
+    if (!$canEdit) {
+        forbid();
+    }
+    $section = (int) input($_POST, 'section');
+    $section = isset(INSPECTION_SECTIONS[$section]) ? $section : 1;
+
+    // Required: section 1, the section being saved, and anything already stored.
+    $required = array_merge(array_keys(INSPECTION_SECTIONS[1]), array_keys(INSPECTION_SECTIONS[$section]));
+    if ($row !== null) {
+        $required = array_merge($required, array_keys(array_filter($values, 'strlen')));
+    }
+    $required = array_diff($required, INSPECTION_OPTIONAL);
+
+    $values = inspection_from_post($_POST);
+    $materials = inspection_materials_from_post($_POST, $values);
+    $errors = inspections_validate($values, $required) + inspection_materials_validate($materials);
+    // The last field of the form. Missing = the server's max_input_vars cut the request short.
+    if (input($_POST, 'form_end') !== '1') {
+        $errors['form'] = 'Too many material lines to save at once. Use "Same for all units" or tick fewer items.';
+    }
+
+    if (!$errors) {
+        $columns = inspection_columns($values);
+        if ($row === null) {
+            [$id, $code] = inspection_create($columns, $user['id']);
+            audit('inspection_create', $user['id'], 'inspection', $id, $code);
+        } else {
+            $id = (int) $row['id'];
+            inspection_update($id, $columns);
+            audit('inspection_edit', $user['id'], 'inspection', $id, $row['code'] . ' section ' . $section);
+        }
+        inspection_materials_save($id, $materials);
+        $_SESSION['flash'] = ['text' => 'Draft saved.'];
+        $next = [1 => 2, 2 => 3, 3 => 4, 4 => 6, 6 => 7][$section];
+        redirect('/inspection.php?id=' . $id . '&step=' . $next);
+    }
+    $step = $section;
+}
+$units = inspection_unit_count($values);
+$perUnit = $units > 1 && $values['same_for_all_units'] === '0';
+
+// Inspector: whoever created the inspection, not whoever is editing it.
+$stmt = db()->prepare('SELECT name, phone FROM users WHERE id = ?');
+$stmt->execute([$row['inspector_id'] ?? $user['id']]);
+$inspector = $stmt->fetch() ?: ['name' => 'Not captured', 'phone' => null];
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
+/** One labelled field with its error underneath. */
+$field = function (string $name, string $type, array $attrs = []) use (&$values, &$errors): void {
+    $label = $attrs['label'] ?? array_replace(...INSPECTION_SECTIONS)[$name];
+    unset($attrs['label']);
+    $attrs = ['id' => $name, 'name' => $name] + $attrs;
+    if (isset($errors[$name])) {
+        $attrs += ['aria-invalid' => 'true', 'aria-describedby' => $name . '-error'];
+    }
+    $html = '';
+    foreach ($attrs as $key => $value) {
+        $html .= ' ' . $key . '="' . e($value) . '"';
+    }
+    ?>
+    <label for="<?= e($name) ?>"><?= e($label) ?><?= in_array($name, INSPECTION_OPTIONAL, true) ? ' <span class="muted">(optional)</span>' : '' ?></label>
+    <?php if ($type === 'textarea'): ?>
+      <textarea rows="3"<?= $html ?>><?= e($values[$name]) ?></textarea>
+    <?php elseif ($type === 'select'): ?>
+      <select<?= $html ?>>
+        <option value="">Select…</option>
+        <?php foreach (options($type === 'select' && isset($attrs['data-list']) ? $attrs['data-list'] : $name) as $code => $text): ?>
+          <option value="<?= e($code) ?>" <?= $values[$name] === (string) $code ? 'selected' : '' ?>><?= e($text) ?></option>
+        <?php endforeach; ?>
+      </select>
+    <?php else: ?>
+      <input type="<?= e($type) ?>" value="<?= e($values[$name]) ?>"<?= $html ?>>
+    <?php endif; ?>
+    <?php if (isset($errors[$name])): ?><div class="error" id="<?= e($name) ?>-error"><?= e($errors[$name]) ?></div><?php endif;
+};
+
+$materialErrors = preg_grep('/^m-/', array_keys($errors)) !== [];
+$sectionOpen = fn (int $n): bool => !$canEdit || $n === $step
+    || (isset(INSPECTION_SECTIONS[$n]) && array_intersect_key($errors, INSPECTION_SECTIONS[$n]) !== [])
+    || ($n === 4 && $materialErrors);
+
+/** The materials checklist for one unit (0 = all units). */
+$checklist = function (int $unit) use (&$materials, &$errors): void {
+    foreach (options('materials') as $code => $item):
+        $line = $materials[$unit][$code] ?? null;
+        $name = "m[$unit][$code]";
+        ?>
+        <div data-material>
+          <label class="check">
+            <input type="checkbox" name="<?= e($name) ?>[on]" value="1" <?= $line !== null ? 'checked' : '' ?>>
+            <span><?= e($item['label']) ?> <span class="muted">(<?= e($item['unit']) ?>)</span></span>
+          </label>
+          <fieldset class="sub">
+            <?php foreach (['qty' => 'Quantity (' . $item['unit'] . ')'] + ($item['has_size'] ? ['size' => 'Size'] : []) as $part => $text):
+                $id = "m-$unit-$code-$part"; ?>
+              <label for="<?= e($id) ?>"><?= e($text) ?></label>
+              <input type="text" id="<?= e($id) ?>" name="<?= e($name . "[$part]") ?>" value="<?= e($line[$part] ?? '') ?>"
+                <?= $part === 'qty' ? 'inputmode="decimal" maxlength="9"' : 'maxlength="50"' ?>
+                <?= isset($errors[$id]) ? 'aria-invalid="true" aria-describedby="' . e($id) . '-error"' : '' ?>>
+              <?php if (isset($errors[$id])): ?><div class="error" id="<?= e($id) ?>-error"><?= e($errors[$id]) ?></div><?php endif; ?>
+            <?php endforeach; ?>
+          </fieldset>
+        </div>
+    <?php endforeach;
+};
+$saveButton = function (int $n) use ($canEdit): void {
+    if ($canEdit): ?>
+      <div class="actions"><button name="section" value="<?= e($n) ?>">Save &amp; continue</button></div>
+    <?php endif;
+};
+$title = $row === null ? 'New inspection' : ($row['code'] ?: '#' . $row['id']);
+
+layout_header($title, $user);
+?>
+<h1><?= e($title) ?><?php if ($row !== null): ?> <span class="muted"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
+<?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash['text']) ?></div><?php endif; ?>
+<?php if ($errors): ?><div class="alert" role="alert">Not saved yet. <?= e($errors['form'] ?? 'Please correct the fields marked below.') ?></div><?php endif; ?>
+
+<form method="post" action="<?= e($row === null ? '/inspection.php' : '/inspection.php?id=' . (int) $row['id']) ?>" data-max-fields="<?= e((int) ini_get('max_input_vars')) ?>" novalidate>
+  <?= csrf_field() ?>
+  <?php if ($canEdit): ?>
+    <!-- Pressing Enter saves the current section, not the first one. -->
+    <button class="offscreen" name="section" value="<?= e($step) ?>" tabindex="-1" aria-hidden="true">Save</button>
+  <?php endif; ?>
+  <fieldset <?= $canEdit ? '' : 'disabled' ?>>
+
+    <details class="card" <?= $sectionOpen(1) ? 'open' : '' ?>>
+      <summary>1. Client &amp; site</summary>
+      <?php
+      $field('client_name', 'text', ['maxlength' => 120, 'autocomplete' => 'off']);
+      $field('site_address', 'textarea', ['maxlength' => 500]);
+      $field('persons_met', 'text', ['maxlength' => 200, 'autocomplete' => 'off']);
+      $field('contact_phone', 'tel', ['maxlength' => 20, 'inputmode' => 'tel', 'autocomplete' => 'off']);
+      $field('inspection_date', 'date', ['max' => date('Y-m-d')]);
+      $field('inspection_time', 'time');
+      $field('pin', 'text', ['maxlength' => 7, 'inputmode' => 'numeric', 'autocomplete' => 'off']);
+      $saveButton(1);
+      ?>
+    </details>
+
+    <details class="card" <?= $sectionOpen(2) ? 'open' : '' ?>>
+      <summary>2. Area &amp; units</summary>
+      <?php
+      foreach (array_keys(INSPECTION_SECTIONS[2]) as $name) {
+          $field($name, 'number', ['inputmode' => 'numeric', 'min' => 1]);
+      }
+      $saveButton(2);
+      ?>
+    </details>
+
+    <details class="card" <?= $sectionOpen(3) ? 'open' : '' ?>>
+      <summary>3. Technical assessment</summary>
+      <?php
+      foreach (array_keys(INSPECTION_SECTIONS[3]) as $name) {
+          $field($name, 'select');
+      }
+      $saveButton(3);
+      ?>
+    </details>
+
+    <details class="card" <?= $sectionOpen(4) ? 'open' : '' ?>>
+      <summary>4. Installation</summary>
+      <?php
+      $yesNo = ['data-list' => 'yes_no'];
+      $field('installation_type', 'select');
+      $field('mounting_type', 'select');
+      $cutting = explode(',', $values['cutting']);
+      ?>
+      <label>Cutting Requirement <span class="muted">(choose all that apply)</span></label>
+      <?php foreach (options('cutting') as $code => $text): ?>
+        <label class="check">
+          <input type="checkbox" name="cutting[]" value="<?= e($code) ?>" <?= in_array((string) $code, $cutting, true) ? 'checked' : '' ?>>
+          <span><?= e($text) ?></span>
+        </label>
+      <?php endforeach; ?>
+      <?php if (isset($errors['cutting'])): ?><div class="error"><?= e($errors['cutting']) ?></div><?php endif; ?>
+
+      <?php $field('glass_replacement', 'select', $yesNo); ?>
+      <fieldset data-show-when="glass_replacement"><?php $field('glass_type', 'select'); ?></fieldset>
+      <?php
+      $field('custom_grill', 'select', $yesNo);
+      $field('ducting_required', 'select', $yesNo);
+      ?>
+      <fieldset data-show-when="ducting_required"><?php $field('ducting_type', 'select'); ?></fieldset>
+      <?php
+      $field('additional_requirements', 'textarea', ['maxlength' => 2000]);
+      $field('glass_delivery_date', 'date');
+      $field('units_now', 'number', ['inputmode' => 'numeric', 'min' => 1, 'label' => 'Install now: how many of ' . $units . ' unit(s)']);
+      ?>
+
+      <h2>Materials</h2>
+      <?php if ($units > 1): ?>
+        <input type="hidden" name="same_for_all_units" value="0">
+        <label class="check">
+          <input type="checkbox" id="same_for_all_units" name="same_for_all_units" value="1" <?= $perUnit ? '' : 'checked' ?>>
+          <span>Same for all units</span>
+        </label>
+      <?php endif; ?>
+      <fieldset data-units="all" <?= $perUnit ? 'hidden disabled' : '' ?>><?php $checklist(0); ?></fieldset>
+      <?php if ($units > 1): ?>
+        <fieldset data-units="each" <?= $perUnit ? '' : 'hidden disabled' ?>>
+          <?php for ($unit = 1; $unit <= $units; $unit++): ?>
+            <h2>Unit <?= e($unit) ?></h2>
+            <?php $checklist($unit); ?>
+          <?php endfor; ?>
+        </fieldset>
+      <?php endif; ?>
+      <?php $saveButton(4); ?>
+    </details>
+
+    <details class="card" <?= $sectionOpen(6) ? 'open' : '' ?>>
+      <summary>6. Remarks</summary>
+      <?php
+      $field('remarks', 'textarea', ['maxlength' => 2000]);
+      $saveButton(6);
+      ?>
+    </details>
+
+    <details class="card" <?= $sectionOpen(7) ? 'open' : '' ?>>
+      <summary>7. Inspector</summary>
+      <label>Inspected By</label>
+      <div><?= e($inspector['name']) ?></div>
+      <label>Inspector Contact</label>
+      <div><?= e(format_phone($inspector['phone'])) ?></div>
+    </details>
+
+  </fieldset>
+  <input type="hidden" name="form_end" value="1">
+</form>
+<p><a class="button secondary" href="/index.php">Back to list</a></p>
+<script src="/assets/form.js" defer></script>
+<?php
+layout_footer();

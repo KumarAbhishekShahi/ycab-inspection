@@ -20,6 +20,7 @@ return [
     'outside_air'   => ['normal' => 'Normal', 'chemical' => 'Chemical'],
 
     // Section 4 — Installation requirements
+    'yes_no' => ['1' => 'Yes', '0' => 'No'],
     'installation_type' => [                                                                    // [A]
         'glass'   => 'Through glass (window/door)',
         'wall'    => 'Through wall (core cut)',
