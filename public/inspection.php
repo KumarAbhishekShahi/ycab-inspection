@@ -146,6 +146,14 @@ $photos = $row === null ? [] : photos_load((int) $row['id']);
 // Unit choices come from the saved inspection, so the upload API accepts exactly these.
 $photoUnits = inspection_unit_count(['units' => (string) ($row['units'] ?? '')]);
 
+// F08: the pre-check this inspection came from.
+$precheck = null;
+if ($row !== null) {
+    $stmt = db()->prepare('SELECT id, code FROM prechecks WHERE inspection_id = ?');
+    $stmt->execute([(int) $row['id']]);
+    $precheck = $stmt->fetch() ?: null;
+}
+
 /** One photo card; with a null photo, the blank one that photos.js copies. */
 $photoCard = function (?array $photo) use ($canEditPhotos, $photoUnits): void {
     $id = $photo === null ? '' : (int) $photo['id'];
@@ -179,6 +187,7 @@ layout_header($title, $user);
 ?>
 <h1><?= e($title) ?><?php if ($row !== null): ?> <span class="muted"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
 <?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash['text']) ?></div><?php endif; ?>
+<?php if ($precheck !== null): ?><p><a href="/precheck.php?id=<?= e($precheck['id']) ?>">From pre-check <?= e($precheck['code']) ?></a></p><?php endif; ?>
 <?php if ($errors): ?><div class="alert" role="alert">Not saved yet. <?= e($errors['form'] ?? 'Please correct the fields marked below.') ?></div><?php endif; ?>
 
 <form method="post" action="<?= e($row === null ? '/inspection.php' : '/inspection.php?id=' . (int) $row['id']) ?>" data-max-fields="<?= e((int) ini_get('max_input_vars')) ?>" novalidate>
@@ -307,6 +316,17 @@ layout_header($title, $user);
               <?php endif; ?>
             </div>
           <?php endforeach; ?>
+          <?php if (!empty($photos['customer'])): // F08: sent by the customer; read-only, not in the report ?>
+            <h2><?= e(option_label('photo_category', 'customer')) ?></h2>
+            <div class="photo-grid">
+              <?php foreach ($photos['customer'] as $photo): ?>
+                <figure class="photo">
+                  <img alt="Customer photo" loading="lazy" src="/photo.php?id=<?= e($photo['id']) ?>">
+                  <figcaption><?= e($photo['caption']) ?></figcaption>
+                </figure>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
           <?php if ($canEditPhotos): ?>
             <template id="photo-card"><?php $photoCard(null); ?></template>
             <div class="actions"><button type="button" id="photos-done">Continue</button></div>

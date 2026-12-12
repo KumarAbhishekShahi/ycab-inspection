@@ -1,6 +1,6 @@
 # CR-0001 — Public "pre-check" link (no login) to decide if a site visit is needed
 
-Date: 2026-12-12 · Requested by: Owner · Status: Draft (awaiting approval) · Size: M
+Date: 2026-12-12 · Requested by: Owner · Status: Approved (2026-12-12) · Size: M
 Affects: F08 (rewritten), F07, F11, F17 (inputs), roadmap order · New: ADR-0006
 
 ## Change

@@ -2,6 +2,13 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — F08: Public pre-check link + visit triage (CR-0001 approved)
+- `/check` (no login) and single-use `/check/<token>` links, up to 4 photos, consent, spam limits.
+- Staff Pre-checks list/detail: suggested decision with reasons, override with note, convert to draft inspection,
+  admin delete. Inspection page shows customer photos (not in the report).
+- Migration `002_prechecks.sql` (run before using the new code). New config: `precheck_notify_email`,
+  `company_whatsapp`, `privacy_url`.
+
 ## 2026-12-12 — CR-0001: Public pre-check link (docs only, no code)
 - CR-0001 drafted: no-login link for HNIs/their staff; 7 required answers + guided photos; suggested
   triage (remote quote / video call / site visit); convert to inspection.

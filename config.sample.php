@@ -24,6 +24,11 @@ return [
     'max_photos_per_category' => 15,
     'share_link_days' => 14,  // signed report links expire after this
 
+    // F08 public pre-check
+    'precheck_notify_email' => '',  // who is emailed about a new pre-check (empty = no email)
+    'company_whatsapp'      => '',  // digits with country code, e.g. 919800000000 (empty = button hidden)
+    'privacy_url'           => '',  // privacy notice linked from the consent box
+
     // F02 geocoding (verify provider usage policy before go-live)
     'geocoder' => [
         'provider'   => 'nominatim',             // 'nominatim' or 'google'

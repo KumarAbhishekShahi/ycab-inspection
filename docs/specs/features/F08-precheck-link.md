@@ -1,6 +1,6 @@
 # F08 — Public pre-check link + visit triage
 
-Status: Spec (approve CR-0001 first) · Phase: 2 (first) · Effort: 3–4 d · Depends on: F01, F04, F06
+Status: In progress · Phase: 2 (first) · Effort: 3–4 d · Depends on: F01, F04, F06
 Source: `docs/specs/changes/CR-0001-public-precheck-link.md` (questions, triage rules, reasons)
 
 ## Why
@@ -75,7 +75,20 @@ width, height, bytes, created_at. Retention per CR-0001 (proposed 12 months if n
 (`precheck_notify_email`, `company_whatsapp`, `privacy_url`) `public/assets/check.js` `public/assets/app.css`
 
 ## Plan → Tasks
-(fill when CR-0001 is approved)
+1. Migration 002 (new tables; `share_links` gets nullable `inspection_id`, prefill name/mobile, `used_at`), `pc_*` options, config keys.
+2. `app/prechecks.php`: validate, triage, save with limits, links, convert, delete, email.
+3. Public form, thank-you, photo upload API, `check.js`, CSS, pretty URL.
+4. Staff list (+ create link) and detail (photos, decide, convert, delete); nav badge.
+5. Inspection page: customer photos (read-only) and link back. `app/lib/images.php`: store photos outside an inspection folder.
+6. Test each AC on Docker.
+
+Added to Files touched: `app/lib/images.php`, `public/inspection.php`.
+
+## Build notes (2026-12-12)
+- Verified on Docker: all ACs pass except AC-2 (not run) and real email delivery for AC-13 (no mail server).
+- Remote quote needs pollution answered "No"; "Don't know" or blank gives video call.
+- Convert asks for the engineer. [ASSUMPTION] Central/VRV → FCU; pollution Yes/No → outside air Chemical/Normal.
+- Not built: PIN locality on the public form, automatic 12-month deletion, a "close" action.
 
 ## Test
 1. Logged out, phone viewport: open `/check?ref=TEST`, fill required only → thank-you; staff list shows it with ref.
@@ -88,4 +101,5 @@ width, height, bytes, created_at. Retention per CR-0001 (proposed 12 months if n
 8. Delete pre-check → photos gone; audit entry present.
 
 ## Rollback
-Revert the commit(s); migration 002 adds only new tables — leave them or drop via `003_drop_prechecks.sql`.
+Revert the commit(s). Migration 002 adds two tables and, on `share_links`, makes `inspection_id` nullable and adds
+`prefill_name`, `prefill_mobile`, `used_at`. The old code works with these left in place.

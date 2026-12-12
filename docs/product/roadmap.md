@@ -14,7 +14,7 @@ write the others from `docs/specs/_template-feature.md` when picked up.
 | F05 | PDF report in current layout + preview + final + standard file name + wa.me share | 1 | E1, E7, E8 | The visible output; removes manual report making (hours → minutes) | 2–3 d | In progress (client logo) |
 | F06 | Login (admin/engineer/office) + inspections list & search | 1 | — | Needed to protect HNI data and find reports; kept minimal | 1–2 d | Done |
 | F07 | Status tracking Lead→…→Closed with history | 2 | No tracking | First real "CRM" value with no extra tool | 1–2 d | Todo |
-| F08 | Public pre-check link (no login) + visit triage: customer/staff answer 7 questions + photos → remote quote / video call / visit; convert to inspection (CR-0001) | 2 (first) | Visit lag, no lead record | Removes the "call to collect basics" step and some trips; feeds F07/F11/F17. Ahead of F07 because it creates the lead data F07 tracks | 3–4 d | Spec (CR-0001 Draft) |
+| F08 | Public pre-check link (no login) + visit triage: customer/staff answer 7 questions + photos → remote quote / video call / visit; convert to inspection (CR-0001) | 2 (first) | Visit lag, no lead record | Removes the "call to collect basics" step and some trips; feeds F07/F11/F17. Ahead of F07 because it creates the lead data F07 tracks | 3–4 d | In progress (built; AC-2 timed test pending) |
 | F09 | In-browser photo annotation (box, arrow, text) | 2 | E9 | Standardises the "mark the install point" habit | 1–2 d | Todo |
 | F10 | Materials list to stores + printable install job card | 2 | E5 | Material ready before install day | 1 d | Todo |
 | F11 | Simple KPI dashboard (6 KPIs) | 2 | No reporting | Pilot measurement + management view | 1–2 d | Todo |

@@ -23,7 +23,7 @@ function photo_full_path(string $relative): string
  * Re-encodes an uploaded image as a JPEG without metadata (EXIF, GPS) under a random name.
  * Returns ['file_path', 'width', 'height', 'bytes'], or null if the file is not a usable image.
  */
-function photo_store(string $source, int $inspectionId): ?array
+function photo_store(string $source, int|string $folder): ?array
 {
     $info = @getimagesize($source);
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)
@@ -51,7 +51,7 @@ function photo_store(string $source, int $inspectionId): ?array
         }
     }
 
-    $relative = 'photos/' . $inspectionId . '/' . bin2hex(random_bytes(16)) . '.jpg';
+    $relative = 'photos/' . $folder . '/' . bin2hex(random_bytes(16)) . '.jpg';
     $path = photo_full_path($relative);
     if (!is_dir(dirname($path)) && !@mkdir(dirname($path), 0750, true) && !is_dir(dirname($path))) {
         throw new RuntimeException('Cannot create the photo folder.');

@@ -36,3 +36,23 @@ input[type="checkbox"]{width:24px;height:24px;min-height:0;flex:none;margin:0}
 progress{width:100%}
 label.button{margin-top:12px}
 label.button:focus-within{outline:2px solid #1d4ed8;outline-offset:2px}
+/* F08 public pre-check + staff pre-checks */
+[hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{max-height:48px;max-width:160px}
+.question{margin-top:12px}
+.question legend{font-weight:600;padding:0;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;margin:0;font-weight:400}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chip span{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 14px;border:1px solid #cbd5e1;border-radius:22px;background:#fff;cursor:pointer}
+.chip input:checked+span{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.chip input:focus-visible+span{outline:2px solid #1d4ed8;outline-offset:2px}
+.dots{position:sticky;top:0;z-index:1;display:flex;justify-content:center;gap:12px;padding:6px 0;background:#f8fafc}
+.dots a{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;text-decoration:none}
+.dots a.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+section.card{scroll-margin-top:52px}
+.badge{display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:11px;background:#b91c1c;color:#fff;font-size:.8rem;text-align:center}
+dl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:4px 12px;margin:0}
+dt{color:#6b7280}
+dd{margin:0}

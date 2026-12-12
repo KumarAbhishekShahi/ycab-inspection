@@ -1,0 +1,172 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../app/bootstrap.php';
+require APP_ROOT . '/app/lib/auth.php';
+require APP_ROOT . '/app/inspections.php';
+require APP_ROOT . '/app/lib/images.php';
+require APP_ROOT . '/app/prechecks.php';
+require APP_ROOT . '/app/views/layout.php';
+
+// F08: one pre-check for staff. ?photo=<id> is the only way to read a pre-check photo.
+if (isset($_GET['photo'])) {
+    $user = current_user() ?? forbid();
+    $photoId = input($_GET, 'photo');
+    $stmt = db()->prepare('SELECT precheck_id, file_path FROM precheck_photos WHERE id = ?');
+    $stmt->execute([ctype_digit($photoId) ? (int) $photoId : 0]);
+    $photo = $stmt->fetch();
+    precheck_require_access($photo ? (int) $photo['precheck_id'] : 0, $user);
+    $path = photo_full_path($photo['file_path']);
+    if (!is_file($path)) {
+        http_response_code(404);
+        exit('Photo not found.');
+    }
+    session_write_close();
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize($path));
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, no-store');
+    readfile($path);
+    exit;
+}
+
+$user = require_login();
+$idParam = input($_GET, 'id');
+$row = precheck_require_access(ctype_digit($idParam) ? (int) $idParam : 0, $user);
+$id = (int) $row['id'];
+$isStaff = in_array($user['role'], PC_STAFF, true);
+$engineers = $isStaff ? db()->query("SELECT id, name FROM users WHERE role = 'engineer' AND active = 1 ORDER BY name")->fetchAll() : [];
+
+$error = '';
+if (is_post()) {
+    csrf_check();
+    $action = input($_POST, 'action');
+    if (!$isStaff || ($action === 'delete' && $user['role'] !== 'admin')) {
+        forbid();
+    }
+    $done = '';
+    if ($action === 'decide') {
+        $error = (string) precheck_decide($row, input($_POST, 'decision'), input($_POST, 'note'), $user['id']);
+        $done = 'Decision saved.';
+    } elseif ($action === 'convert') {
+        $engineer = (int) input($_POST, 'engineer');
+        if (!in_array($engineer, array_map('intval', array_column($engineers, 'id')), true)) {
+            $error = 'Choose the engineer.';
+        } elseif (precheck_convert($row, $engineer, $user['id']) === null) {
+            $error = 'This pre-check is already converted.';
+        }
+        $done = 'Draft inspection created.';
+    } elseif ($action === 'delete') {
+        precheck_delete($row, $user['id']);
+        $_SESSION['pc_flash'] = 'Pre-check deleted.';
+        redirect('/prechecks.php');
+    } else {
+        $error = 'Unknown action.';
+    }
+    if ($error === '') {
+        $_SESSION['pc_flash'] = $done;
+        redirect('/precheck.php?id=' . $id);
+    }
+} else {
+    audit('precheck_view', $user['id'], 'precheck', $id);
+}
+$flash = $_SESSION['pc_flash'] ?? null;
+unset($_SESSION['pc_flash']);
+
+$labels = [
+    'name' => 'Name', 'mobile' => 'Mobile', 'submitter_role' => 'Filled by', 'pin' => 'PIN', 'society' => 'Society / building',
+    'property_type' => 'Property', 'site_status' => 'Site status', 'rooms' => 'Rooms', 'area_band' => 'Area',
+    'vent_point' => 'Opens to outside', 'glass_type' => 'Glass', 'near_pollution' => 'Pollution source near',
+    'ac_type' => 'AC', 'society_permission' => 'Society permission', 'best_time' => 'Best time to call', 'ref_code' => 'Referral code',
+];
+$photos = precheck_photos_load($id);
+
+layout_header($row['code'], $user);
+?>
+<h1><?= e($row['code']) ?> <span class="muted"><?= e(option_label('pc_status', $row['status'])) ?></span></h1>
+<?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash) ?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="alert" role="alert"><?= e($error) ?></div><?php endif; ?>
+<p class="actions">
+  <a class="button" href="tel:+91<?= e($row['mobile']) ?>">Call</a>
+  <a class="button secondary" href="https://wa.me/91<?= e($row['mobile']) ?>">WhatsApp</a>
+  <?php if ($row['inspection_id'] !== null): ?>
+    <a class="button secondary" href="/inspection.php?id=<?= e($row['inspection_id']) ?>">Inspection <?= e($row['inspection_code']) ?></a>
+  <?php endif; ?>
+</p>
+
+<div class="card">
+  <h2>Suggested: <?= e(option_label('pc_decision', $row['suggested_decision'])) ?></h2>
+  <ul>
+    <?php foreach (json_decode((string) $row['suggested_reasons'], true) ?: [] as $reason): ?><li><?= e($reason) ?></li><?php endforeach; ?>
+  </ul>
+  <?php if ($row['decision'] !== null): ?>
+    <p><strong>Decision: <?= e(option_label('pc_decision', $row['decision'])) ?></strong>
+      <?= $row['decision_note'] !== null ? ' — ' . e($row['decision_note']) : '' ?>
+      <span class="muted">(<?= e(fmt_datetime($row['decided_at'])) ?>)</span></p>
+  <?php endif; ?>
+  <?php if ($isStaff): ?>
+    <form method="post" action="/precheck.php?id=<?= e($id) ?>">
+      <?= csrf_field() ?><input type="hidden" name="action" value="decide">
+      <label for="decision">Your decision</label>
+      <select id="decision" name="decision">
+        <?php $current = input($_POST, 'decision') ?: ($row['decision'] ?? $row['suggested_decision']); ?>
+        <?php foreach (options('pc_decision') as $code => $text): ?>
+          <option value="<?= e($code) ?>" <?= $current === $code ? 'selected' : '' ?>><?= e($text) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <label for="note">Note <span class="muted">(required if different from the suggestion)</span></label>
+      <input id="note" name="note" maxlength="255" value="<?= e(input($_POST, 'note') ?: $row['decision_note']) ?>">
+      <div class="actions"><button>Save decision</button></div>
+    </form>
+  <?php endif; ?>
+</div>
+
+<div class="card">
+  <h2>Answers</h2>
+  <dl>
+    <?php foreach ($labels as $field => $label):
+        $value = (string) $row[$field];
+        if ($value !== '' && isset(PC_CHOICES[$field])) {
+            $value = option_label(PC_CHOICES[$field], $value);
+        } ?>
+      <dt><?= e($label) ?></dt><dd><?= e($value === '' ? 'Not answered' : $value) ?></dd>
+    <?php endforeach; ?>
+    <dt>Video</dt>
+    <dd><?php if ($row['video_link']): ?><a href="<?= e($row['video_link']) ?>" target="_blank" rel="noopener noreferrer"><?= e($row['video_link']) ?></a><?php else: ?>Not answered<?php endif; ?></dd>
+    <dt>Received</dt><dd><?= e(fmt_datetime($row['created_at'])) ?></dd>
+    <dt>Consent</dt><dd><?= e(fmt_datetime($row['consent_at'])) ?> (text <?= e($row['consent_version']) ?>)</dd>
+  </dl>
+</div>
+
+<div class="card">
+  <h2>Photos</h2>
+  <div class="photo-grid">
+    <?php foreach ($photos as $photo): ?>
+      <figure class="photo">
+        <a href="/precheck.php?photo=<?= e($photo['id']) ?>"><img src="/precheck.php?photo=<?= e($photo['id']) ?>" alt="" loading="lazy"></a>
+        <figcaption><?= e(option_label('pc_photo_slot', $photo['slot'])) ?></figcaption>
+      </figure>
+    <?php endforeach; ?>
+  </div>
+  <?php if (!$photos): ?><p class="muted">No photos</p><?php endif; ?>
+</div>
+
+<?php if ($isStaff && $row['status'] !== 'converted'): ?>
+  <form class="card" method="post" action="/precheck.php?id=<?= e($id) ?>">
+    <?= csrf_field() ?><input type="hidden" name="action" value="convert">
+    <label for="engineer">Convert to inspection for</label>
+    <select id="engineer" name="engineer">
+      <option value="">Select engineer…</option>
+      <?php foreach ($engineers as $engineer): ?><option value="<?= e($engineer['id']) ?>"><?= e($engineer['name']) ?></option><?php endforeach; ?>
+    </select>
+    <div class="actions"><button>Convert to inspection</button></div>
+  </form>
+<?php endif; ?>
+<?php if ($user['role'] === 'admin'): ?>
+  <form method="post" action="/precheck.php?id=<?= e($id) ?>" onsubmit="return confirm('Delete this pre-check and its photos? This cannot be undone.')">
+    <?= csrf_field() ?><input type="hidden" name="action" value="delete">
+    <button class="secondary">Delete pre-check</button>
+  </form>
+<?php endif; ?>
+<p><a class="button secondary" href="/prechecks.php">Back to list</a></p>
+<?php
+layout_footer();

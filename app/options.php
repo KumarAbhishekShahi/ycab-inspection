@@ -79,4 +79,33 @@ return [
     ],
 
     'roles' => ['admin' => 'Admin', 'engineer' => 'Engineer', 'office' => 'Office'],
+
+    // F08 public pre-check (CR-0001)
+    'pc_role' => ['owner' => 'Owner', 'family' => 'Family member', 'staff' => 'Staff (house manager, PA)', 'office_admin' => 'Office admin'],
+    'pc_property_type' => [
+        'apartment'     => 'Apartment (high-rise)',
+        'builder_floor' => 'Builder floor',
+        'villa'         => 'Independent house / villa',
+        'farmhouse'     => 'Farmhouse',
+        'office'        => 'Office',
+    ],
+    'pc_rooms' => ['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10+'],
+    'pc_area_band' => ['lt1000' => 'Under 1,000 sq ft', '1000_2000' => '1,000–2,000 sq ft', '2000_4000' => '2,000–4,000 sq ft',
+        'gt4000' => '4,000+ sq ft', 'unknown' => "Don't know"],
+    'pc_vent_point' => [
+        'openable' => 'Openable window',
+        'fixed'    => 'Fixed glass',
+        'grill'    => 'Grill or ventilator',
+        'balcony'  => 'Balcony',
+        'wall'     => 'Only an outside wall',
+        'unknown'  => "Don't know",
+    ],
+    'pc_glass'      => ['normal' => 'Normal', 'toughened' => 'Toughened', 'unknown' => "Don't know"],
+    'pc_yes_no_dk'  => ['yes' => 'Yes', 'no' => 'No', 'unknown' => "Don't know"],
+    'pc_ac'         => ['split' => 'Split / window AC', 'central' => 'Central / VRV with ducts', 'unknown' => "Don't know"],
+    'pc_permission' => ['not_needed' => 'Not needed', 'have' => 'We have it', 'need_check' => 'Need to check', 'unknown' => "Don't know"],
+    'pc_photo_slot' => ['window_inside' => 'Window / balcony from inside', 'outside_view' => 'View outside from it',
+        'socket' => 'Nearest power socket', 'floor_plan' => 'Floor plan (photo or screenshot)'],
+    'pc_decision'   => ['remote_quote' => 'Remote quote possible', 'video_call' => 'Video call first', 'site_visit' => 'Site visit required'],
+    'pc_status'     => ['new' => 'New', 'reviewed' => 'Reviewed', 'converted' => 'Converted', 'closed' => 'Closed'],
 ];

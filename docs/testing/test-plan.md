@@ -54,3 +54,13 @@ iPhone SE (375 px).
 - [ ] Short report without photos renders on 1 page (render only: final submit needs photos).
 - [ ] Share on WhatsApp on a real phone → message + link; link opens logged out; expired link → 410.
 - [ ] Edit after final → generate → v2; office/admin can still download v1, engineer cannot. Photos read-only.
+
+## F08 Public pre-check
+- [ ] 3 first-time users complete `/check` on their own phones in ≤ 3 minutes (AC-2).
+- [ ] Real phone: camera and gallery photos upload upright; `?ref=TEST` shows on the staff detail.
+- [ ] Only an outside wall → Site visit; openable, normal glass, Living, ≤4 rooms, pollution No, 2 photos,
+      permission not needed → Remote quote.
+- [ ] Under 10 s, honeypot, 6th per IP/hour, 4th per mobile/day → refused. `.php` renamed `.jpg` → refused.
+- [ ] Personal link: pre-filled, works once; used/expired → friendly page. Photo URL logged out → 403.
+- [ ] Convert → pre-filled draft with customer photos; twice → blocked. Delete → photos gone, audit entry.
+- [ ] Production: notification email arrives.

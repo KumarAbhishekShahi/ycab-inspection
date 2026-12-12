@@ -8,6 +8,10 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # F08 public pre-check: /check and /check/<personal token>
+  RewriteRule ^check/?$ check.php [L]
+  RewriteRule ^check/([^/]+)/?$ check.php?t=$1 [L,QSA]
 </IfModule>
 
 # Deny dotfiles (.env, .git, .htaccess) and backup/source files
