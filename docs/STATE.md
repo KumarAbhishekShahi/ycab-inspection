@@ -13,6 +13,7 @@ Last updated: 2026-12-12
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.
 4. Check a generated PDF by eye (F05), including a remote one.
 5. F18: calibrate blur/dark limits on real phone photos; choose a provider (ADR-0007); "extra trip" metric with F11.
+6. CR-0003 (UI/UX refresh → F19) is Draft: approve + send logo SVG/brand colours; then write F19 spec, build slice A.
 ## Open questions for the client (blocking items marked ★)
 - ★ Confirm [ASSUMPTION] values in `app/options.php` (Installation Type, Cutting, Ducting/Glass Type, Sealing).
 - ★ Subdomain to use (assumed `inspect.thefinalleap.top`).

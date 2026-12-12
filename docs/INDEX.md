@@ -28,3 +28,4 @@
 ## Change requests
 - CR-0001 Public pre-check link (no login) + visit triage → F08 · Approved (amended by CR-0002)
 - CR-0002 Remote self-survey (full detail) + AI photo check → F08, F18 · Draft
+- CR-0003 Colourful, engaging, lean UI/UX: design system + refresh → F19 · Draft

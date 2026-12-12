@@ -2,6 +2,11 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-12 — CR-0003: UI/UX design refresh (docs only, no code)
+- CR-0003 drafted: design system (tokens, ~15 components, icon sprite, style guide), "How Y-CAB works"
+  diagram, photo-slot and choice illustrations, screen-by-screen refresh, performance/accessibility
+  budget, 3 shippable slices. Roadmap F19, INDEX, STATE updated.
+
 ## 2026-12-12 — F18: AI photo check (fake provider)
 - Photos are checked for size, darkness and blur, then by the AI provider; the customer sees retake tips on `/check`.
 - A clean pre-check can now be suggested "Remote OK"; bad or doubtful photos give "Visit: information insufficient".
