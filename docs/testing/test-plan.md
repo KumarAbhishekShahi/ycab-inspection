@@ -82,3 +82,12 @@ iPhone SE (375 px).
 - [ ] `/styleguide.php` as engineer → 403.
 - [ ] Lighthouse (mobile) on list and inspection form: Performance ≥90, Accessibility ≥95, Best Practices ≥95.
 - [ ] Health: storage in a sibling folder sharing the web folder's name prefix (web `yca`, storage `yca_storage`) shows "Storage outside web root" OK.
+
+## F07 Status tracking
+- [ ] Office: Inspected → Quoted → Material Ready → Install Scheduled (with date) → Installed; timeline shows each.
+- [ ] Move back as office → refused; as admin without note → refused; with note → saved.
+- [ ] Draft → Quoted is not offered. Draft → Closed "Not proceeding" works.
+- [ ] Set a draft to Visit Scheduled, edit a section, add a photo, finalise → Inspected.
+- [ ] Regenerate a report on a Quoted inspection → stays Quoted.
+- [ ] Engineer: Installed on own job works; on another's `?id=` → 403; Quoted not offered.
+- [ ] Change the stage in two tabs → second save is refused.

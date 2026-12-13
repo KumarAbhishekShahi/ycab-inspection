@@ -2,6 +2,26 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-13 — F07: status tracking with history
+- New "Stage & history" page: move a job through the stages with date, note or close reason; timeline.
+- Lead and Visit Scheduled behave like Draft; a new report version no longer moves a later stage back.
+- List shows visit/install dates. Migration `005_status_tracking.sql` (run `scripts/migrate.php`).
+
+## 2026-12-13 — F16, F17: specs written (docs only, no code)
+- F16 after-installation and F17 site library specs, status Spec; assumptions marked for approval.
+
+## 2026-12-13 — F14, F15: specs written (docs only, no code)
+- F14 quote draft and F15 unit-sizing helper specs, status Spec; assumptions marked for approval.
+
+## 2026-12-13 — F12, F13: specs written (docs only, no code)
+- F12 offline drafts and F13 WhatsApp notification specs, status Spec; assumptions marked for approval.
+
+## 2026-12-13 — F09, F10: specs written (docs only, no code)
+- F09 photo annotation and F10 stores list + job card specs, status Spec; assumptions marked for approval.
+
+## 2026-12-13 — F07, F11: specs written (docs only, no code)
+- F07 status tracking and F11 KPI dashboard specs, status Spec; assumptions marked for approval.
+
 ## 2026-12-12 — F19 slice A: design system, login, list, inspection form
 - New teal/sky styles split into `tokens.css`, `base.css`, `components.css` (`app.css` removed); icons, `ui.js`.
 - Bottom/side navigation; list counters, status colours and instant filter.

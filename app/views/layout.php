@@ -37,7 +37,7 @@ function layout_header(string $title, ?array $user = null): void
   <nav class="sidenav" aria-label="Main">
     <?php $new = in_array($user['role'], ['admin', 'office'], true)
         ? (int) db()->query("SELECT COUNT(*) FROM prechecks WHERE status = 'new'")->fetchColumn() : 0; ?>
-    <?php $links = ['/index.php' => ['list', 'Inspections', ['index.php', 'inspection.php', 'preview.php']],
+    <?php $links = ['/index.php' => ['list', 'Inspections', ['index.php', 'inspection.php', 'preview.php', 'status.php']],
         '/prechecks.php' => ['inbox', 'Pre-checks', ['prechecks.php', 'precheck.php']]];
     if ($user['role'] === 'admin') {
         $links['/admin/users.php'] = ['users', 'Users', ['users.php']];

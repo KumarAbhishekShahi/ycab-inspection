@@ -47,7 +47,8 @@ $pages = max(1, (int) ceil($total / PER_PAGE));
 $page = min($pages, max(1, (int) input($_GET, 'page')));
 
 $stmt = db()->prepare(
-    'SELECT i.id, i.code, i.status, i.client_name, i.contact_phone, i.pin, i.inspected_at, u.name AS engineer
+    'SELECT i.id, i.code, i.status, i.client_name, i.contact_phone, i.pin, i.inspected_at, u.name AS engineer,
+            (SELECT h.event_date FROM status_history h WHERE h.inspection_id = i.id AND h.to_status = i.status ORDER BY h.id DESC LIMIT 1) AS stage_date
        FROM inspections i LEFT JOIN users u ON u.id = i.inspector_id' . $whereSql .
     ' ORDER BY i.created_at DESC, i.id DESC LIMIT ' . PER_PAGE . ' OFFSET ' . (($page - 1) * PER_PAGE)
 );
@@ -109,7 +110,11 @@ layout_header('Inspections', $user);
 <?php foreach ($rows as $row): ?>
   <div class="card record s-<?= e($row['status']) ?>" data-row>
     <a class="title-link" href="/inspection.php?id=<?= e($row['id']) ?>"><?= e($row['client_name'] ?: 'Not captured') ?></a>
-    <div><span class="status-chip"><?= e(option_label('status', $row['status'])) ?></span></div>
+    <div>
+      <span class="status-chip"><?= e(option_label('status', $row['status'])) ?></span>
+      <?php if ($row['stage_date'] !== null): ?><span><?= e(date('j M Y', strtotime($row['stage_date']))) ?></span><?php endif; ?>
+      <a class="title-link" href="/status.php?id=<?= e($row['id']) ?>">Stage &amp; history</a>
+    </div>
     <div class="muted">
       <?= e($row['code'] ?: '#' . $row['id']) ?> · <?= e($row['contact_phone'] ?: 'No phone') ?> · PIN <?= e($row['pin'] ?: 'Not captured') ?><br>
       <?= e(fmt_datetime($row['inspected_at'])) ?> · <?= e($row['engineer'] ?: 'No engineer') ?>

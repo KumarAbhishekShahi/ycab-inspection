@@ -13,19 +13,19 @@ write the others from `docs/specs/_template-feature.md` when picked up.
 | F04 | Photos: 3 categories, multi-upload, in-browser compression, captions, unit label | 1 | E9 (partly) | Photos are the evidence for every install decision; compression keeps hosting cheap | 2 d | Done |
 | F05 | PDF report in current layout + preview + final + standard file name + wa.me share | 1 | E1, E7, E8 | The visible output; removes manual report making (hours → minutes) | 2–3 d | In progress (client logo) |
 | F06 | Login (admin/engineer/office) + inspections list & search | 1 | — | Needed to protect HNI data and find reports; kept minimal | 1–2 d | Done |
-| F07 | Status tracking Lead→…→Closed with history | 2 | No tracking | First real "CRM" value with no extra tool | 1–2 d | Todo |
+| F07 | Status tracking Lead→…→Closed with history | 2 | No tracking | First real "CRM" value with no extra tool | 1–2 d | Done |
 | F08 | Public pre-check link (no login) + visit triage: customer/staff answer 7 questions + photos → remote quote / video call / visit; convert to inspection (CR-0001) | 2 (first) | Visit lag, no lead record | Removes the "call to collect basics" step and some trips; feeds F07/F11/F17. Ahead of F07 because it creates the lead data F07 tracks | 3–4 d | In progress (CR-0002 built; AC-2 timed test and real email pending) |
 | F18 | AI photo check: local quality check + free vision LLM (fake provider first) judging if customer photos are sufficient/consistent; advises REMOTE OK vs VISIT (CR-0002) | 2 (with F08) | Visits for simple sites, slow photo review | Makes remote inspection trustworthy; fake provider = zero cost/risk until a free provider is approved | 3–4 d | In progress (fake built; real provider and F11 metric pending) |
 | F19 | UI/UX refresh and design system (CR-0003), 3 slices | 2 | Plain screens lower trust and slow entry | Consistent, faster to use | 8–11 d | In progress (slice A built) |
-| F09 | In-browser photo annotation (box, arrow, text) | 2 | E9 | Standardises the "mark the install point" habit | 1–2 d | Todo |
-| F10 | Materials list to stores + printable install job card | 2 | E5 | Material ready before install day | 1 d | Todo |
-| F11 | Simple KPI dashboard (6 KPIs) | 2 | No reporting | Pilot measurement + management view | 1–2 d | Todo |
-| F12 | Offline draft save (localStorage) + resync | 3 | Weak network | Only if engineers report data loss | 2 d | Todo |
-| F13 | WhatsApp Cloud API notifications | 3 | Manual sharing | Only if wa.me links prove insufficient | 2–3 d | Todo |
-| F14 | Quote draft from materials + unit count | 3 | Quote lag | Needs stable F03 data first | 2–3 d | Todo |
-| F15 | Unit-sizing helper (area → units) with override | 3 | Inconsistent sizing | Needs historical data | 1 d | Todo |
-| F16 | Post-install photos, commissioning checklist, AMC/filter reminders (cron), referral ask | 3 | No lifecycle | Revenue + referrals after the basics work | 3 d | Todo |
-| F17 | Site library: reuse past inspections by tower/society | 3 | Repeat visits | Needs ≥3 months of data | 2 d | Todo |
+| F09 | In-browser photo annotation (box, arrow, text) | 2 | E9 | Standardises the "mark the install point" habit | 1–2 d | Spec |
+| F10 | Materials list to stores + printable install job card | 2 | E5 | Material ready before install day | 1 d | Spec |
+| F11 | Simple KPI dashboard (6 KPIs) | 2 | No reporting | Pilot measurement + management view | 1–2 d | Spec |
+| F12 | Offline draft save (localStorage) + resync | 3 | Weak network | Only if engineers report data loss | 2 d | Spec |
+| F13 | WhatsApp Cloud API notifications | 3 | Manual sharing | Only if wa.me links prove insufficient | 2–3 d | Spec |
+| F14 | Quote draft from materials + unit count | 3 | Quote lag | Needs stable F03 data first | 2–3 d | Spec |
+| F15 | Unit-sizing helper (area → units) with override | 3 | Inconsistent sizing | Needs historical data | 1 d | Spec |
+| F16 | Post-install photos, commissioning checklist, AMC/filter reminders (cron), referral ask | 3 | No lifecycle | Revenue + referrals after the basics work | 3 d | Spec |
+| F17 | Site library: reuse past inspections by tower/society | 3 | Repeat visits | Needs ≥3 months of data | 2 d | Spec |
 
 ## Not building (and why)
 - Full CRM/ERP suite — the client asked for simple; F07+F11 cover the need.

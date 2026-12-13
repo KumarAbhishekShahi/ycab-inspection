@@ -30,8 +30,8 @@ if ($action === 'upload') {
     $inspectionId = (int) $photo['inspection_id'];
 }
 $row = require_inspection_access($inspectionId, $user);
-if ($row['status'] !== 'draft') {
-    json_reply(['error' => 'Photos can only be changed while the inspection is a draft.'], 409);
+if (!in_array($row['status'], STAGE_PRE_REPORT, true)) {
+    json_reply(['error' => 'Photos can only be changed before the report is generated.'], 409);
 }
 session_write_close(); // image work must not hold up the user's other requests
 

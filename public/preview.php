@@ -14,7 +14,7 @@ $row = require_inspection_access(ctype_digit($idParam) ? (int) $idParam : 0, $us
 $id = (int) $row['id'];
 $self = '/preview.php?id=' . $id;
 
-$canFinalise = in_array($user['role'], ['admin', 'engineer'], true) && in_array($row['status'], REPORT_EDITABLE, true);
+$canFinalise = in_array($user['role'], ['admin', 'engineer'], true) && report_can_generate($row);
 $blockers = $canFinalise ? report_blockers($row) : [];
 $error = null;
 
@@ -48,7 +48,8 @@ $title = 'Report ' . ($row['code'] ?: '#' . $id);
 
 layout_header($title, $user);
 ?>
-<h1><?= e($title) ?> <span class="muted"><?= e(option_label('status', $row['status'])) ?></span></h1>
+<h1><?= e($title) ?> <span class="status-chip s-<?= e($row['status']) ?>"><?= e(option_label('status', $row['status'])) ?></span></h1>
+<p><a href="/status.php?id=<?= e($id) ?>">Stage &amp; history</a></p>
 <?php if ($flash): ?><div class="alert notice" role="status"><?= e($flash['text']) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert" role="alert"><?= e($error) ?></div><?php endif; ?>
 <?php if ($blockers): ?>
@@ -84,7 +85,9 @@ layout_header($title, $user);
 
 <div class="actions">
   <?php if ($canFinalise): ?>
-    <a class="button secondary" href="/inspection.php?id=<?= e($id) ?>">Edit</a>
+    <?php if (in_array($row['status'], REPORT_EDITABLE, true)): ?>
+      <a class="button secondary" href="/inspection.php?id=<?= e($id) ?>">Edit</a>
+    <?php endif; ?>
     <?php if (!$blockers): ?>
       <form method="post" action="<?= e($self) ?>">
         <?= csrf_field() ?>

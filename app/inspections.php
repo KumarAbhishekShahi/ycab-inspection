@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 /* F01: validate, save and load inspections. Form values are strings keyed by field name. */
 
+require_once __DIR__ . '/status.php';
+
 /** Form sections that save data (7 is read-only) => field => label. */
 const INSPECTION_SECTIONS = [
     1 => [
@@ -234,7 +236,9 @@ function inspection_create(array $columns, int $userId): array
         $names = array_keys($columns); // from INSPECTION_SECTIONS and above, never from the request
         db()->prepare('INSERT INTO inspections (' . implode(', ', $names) . ') VALUES (' . implode(', ', array_fill(0, count($names), '?')) . ')')
             ->execute(array_values($columns));
-        return [(int) db()->lastInsertId(), $code];
+        $id = (int) db()->lastInsertId();
+        stage_history_add($id, null, 'draft', $userId);
+        return [$id, $code];
     } finally {
         db()->query("SELECT RELEASE_LOCK('ycab_code')");
     }

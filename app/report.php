@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 /* F05: report data, PDF versions and share links. Needs inspections.php and lib/images.php. */
 
-const REPORT_EDITABLE = ['draft', 'submitted'];
+require_once __DIR__ . '/status.php';
+
+/** Stages in which the form can still be changed. */
+const REPORT_EDITABLE = [...STAGE_PRE_REPORT, 'submitted'];
 const REPORT_PHOTO_BOX = [160, 140]; // max photo size on the page, in pt
 
 function report_value(mixed $v): ?string
@@ -108,6 +111,12 @@ function report_html(array $data, bool $pdf, callable $photoSrc): string
     return (string) ob_get_clean();
 }
 
+/** F07: a later stage keeps "Generate new version" once it has a report. */
+function report_can_generate(array $row): bool
+{
+    return in_array($row['status'], REPORT_EDITABLE, true) || (int) $row['pdf_version'] > 0;
+}
+
 /** What still stops "Confirm & generate"; empty when ready. */
 function report_blockers(array $row): array
 {
@@ -167,7 +176,7 @@ function report_render_pdf(array $data): string
 }
 
 /**
- * Saves the next PDF version and marks the inspection submitted. $seen is the version the user
+ * Saves the next PDF version; before the first report it also moves the stage to Inspected. $seen is the version the user
  * was looking at, so a double tap or a second tab does not create two.
  */
 function report_generate(int $id, int $userId, int $seen): void
@@ -197,8 +206,23 @@ function report_generate(int $id, int $userId, int $seen): void
             @unlink($path);
             throw new RuntimeException('Cannot save the report.');
         }
-        db()->prepare("UPDATE inspections SET pdf_path = ?, pdf_version = ?, status = 'submitted', submitted_at = COALESCE(submitted_at, ?) WHERE id = ?")
-            ->execute([$relative, $version, date('Y-m-d H:i:s'), $id]);
+        db()->beginTransaction();
+        try {
+            // Read the stage again: it may have been changed while the PDF was being made.
+            $stmt = db()->prepare('SELECT status FROM inspections WHERE id = ? FOR UPDATE');
+            $stmt->execute([$id]);
+            $from = (string) $stmt->fetchColumn();
+            $to = in_array($from, STAGE_PRE_REPORT, true) ? 'submitted' : $from;
+            db()->prepare('UPDATE inspections SET pdf_path = ?, pdf_version = ?, status = ?, submitted_at = COALESCE(submitted_at, ?) WHERE id = ?')
+                ->execute([$relative, $version, $to, date('Y-m-d H:i:s'), $id]);
+            if ($to !== $from) {
+                stage_history_add($id, $from, $to, $userId);
+            }
+            db()->commit();
+        } catch (Throwable $ex) {
+            db()->rollBack();
+            throw $ex;
+        }
         audit('finalise', $userId, 'inspection', $id, $row['code'] . ' v' . $version);
     } finally {
         db()->prepare('SELECT RELEASE_LOCK(?)')->execute([$lock]);

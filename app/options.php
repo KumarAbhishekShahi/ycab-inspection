@@ -78,6 +78,9 @@ return [
         'scheduled' => 'Install Scheduled', 'installed' => 'Installed', 'closed' => 'Closed',
     ],
 
+    // F07
+    'stage_close_reason' => ['completed' => 'Completed', 'not_proceeding' => 'Not proceeding', 'duplicate' => 'Duplicate'],
+
     'roles' => ['admin' => 'Admin', 'engineer' => 'Engineer', 'office' => 'Office'],
 
     // F08 remote self-survey (CR-0002)

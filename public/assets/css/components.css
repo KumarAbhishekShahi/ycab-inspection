@@ -101,3 +101,7 @@ details.card > summary { color: var(--brand-dark); }
 .bar { position: sticky; top: 0; z-index: 1; padding: var(--s1) 0 var(--s2); background: var(--bg); }
 .room { margin-top: var(--s4); border-top: 1px solid var(--line); }
 .example { width: 100%; max-width: 180px; height: auto; fill: none; stroke: var(--line-strong); stroke-width: 2; }
+
+/* F07 stage history */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { margin-bottom: var(--s2); padding: var(--s2) var(--s3); border-left: 4px solid var(--c, var(--line)); background: var(--surface); overflow-wrap: anywhere; }

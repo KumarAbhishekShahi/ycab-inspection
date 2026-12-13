@@ -16,7 +16,7 @@ if (isset($_GET['id'])) {
 }
 $canEdit = in_array($user['role'], ['admin', 'engineer'], true) && ($row === null || in_array($row['status'], REPORT_EDITABLE, true));
 // F04: photos are locked once a report has been generated.
-$canEditPhotos = $canEdit && ($row === null || $row['status'] === 'draft');
+$canEditPhotos = $canEdit && ($row === null || in_array($row['status'], STAGE_PRE_REPORT, true));
 if ($row === null && !$canEdit) {
     forbid();
 }
@@ -61,7 +61,7 @@ if (is_post()) {
             audit('inspection_edit', $user['id'], 'inspection', $id, $row['code'] . ' section ' . $section);
         }
         inspection_materials_save($id, $materials);
-        $_SESSION['flash'] = ['text' => ($row['status'] ?? 'draft') === 'draft' ? 'Draft saved.'
+        $_SESSION['flash'] = ['text' => in_array($row['status'] ?? 'draft', STAGE_PRE_REPORT, true) ? 'Draft saved.'
             : 'Saved. Open the report to generate a new PDF version.', 'at' => date('H:i')];
         $next = [1 => 2, 2 => 3, 3 => 4, 4 => 5, 6 => 7][$section];
         redirect('/inspection.php?id=' . $id . '&step=' . $next);
@@ -224,6 +224,7 @@ $steps = [1 => 'Client', 2 => 'Area', 3 => 'Technical', 4 => 'Installation', 5 =
 layout_header($title, $user);
 ?>
 <h1><?= e($title) ?><?php if ($row !== null): ?> <span class="status-chip s-<?= e($row['status']) ?>"><?= e(option_label('status', $row['status'])) ?></span><?php endif; ?></h1>
+<?php if ($row !== null): ?><p><a href="/status.php?id=<?= e((int) $row['id']) ?>">Stage &amp; history</a></p><?php endif; ?>
 <nav class="stepper" aria-label="Sections">
   <?php foreach ($steps as $n => $text): $isDone = $sectionDone($n); ?>
     <a href="#s<?= e($n) ?>"<?= $isDone ? ' class="done"' : '' ?>><?= $isDone ? icon('check') : '' ?><?= e($n . '. ' . $text) ?><?= $isDone ? '<span class="offscreen"> (saved)</span>' : '' ?></a>
