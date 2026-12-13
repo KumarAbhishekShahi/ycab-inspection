@@ -7,8 +7,52 @@ generated → the inspection is tracked through to installation.
 Plain **PHP 8.1+ / MySQL**, no framework, hosted on **cPanel shared hosting at thefinalleap.top**.
 Built **spec-first** and set up so AI assistants (Claude Code / claude.ai) use as few tokens as possible.
 
-> Status: **Phase 0 (foundation) done.** Phase 1 features F01–F06 are specified and ready to build.
-> Current state and next step are always in [`docs/STATE.md`](docs/STATE.md).
+> Status (13 Dec 2026): inspection form, PDF, login, customer self-survey and the design refresh
+> (slice A) are built; **not yet live-verified or tested on a real phone**. Details:
+> [What the app does](#what-the-app-does) and [`docs/STATE.md`](docs/STATE.md).
+
+---
+
+## What the app does
+
+**Staff** (roles: admin, engineer, office; log in at `/login.php`)
+- Mobile inspection form with drafts, auto address/PIN, materials checklist and photos.
+- Branded PDF report: preview, confirm, versioned download, expiring WhatsApp share link.
+- Searchable inspections list with counters and filter; pre-check review and conversion to a draft inspection.
+- Admin user management (`/admin/users.php`) and design style guide (`/styleguide.php`).
+
+**Customers** (no login, at `/check` or a single-use `/check/<token>` link)
+- Step-by-step self-survey (up to 10 rooms, guided photos, consent), or "I prefer a physical inspection".
+- Outcome: Visit, Staff review or Remote OK. An AI photo check flags small, dark or blurry photos.
+
+> ⚠️ The AI check has only a **fake** provider, which approves any sharp, bright photo. Set
+> `ai.provider => 'off'` in production until a real provider is chosen (ADR-0007).
+
+### Features
+
+| ID | Feature | Status |
+|---|---|---|
+| F00 | Skeleton, health check, migrations, deploy, CI | Done |
+| F01 | Mobile inspection form | Done |
+| F02 | Auto address + PIN | Done |
+| F03 | Installation requirements + materials | Done |
+| F04 | Photos (3 categories, resize, captions) | Done |
+| F05 | PDF report + share | Built; needs the client logo |
+| F06 | Login, roles, inspections list | Done |
+| F08 | Public pre-check / remote self-survey | Built; timed test and real email pending |
+| F18 | AI photo check | Fake provider only; real adapter and F11 metric pending |
+| F19 | UI/UX refresh and design system | Slice A of 3 built |
+| F07, F09–F17 | Status tracking, annotation, job card, KPIs, later phases | Not started |
+
+### Change requests
+
+| CR | Summary | Status |
+|---|---|---|
+| [CR-0001](docs/specs/changes/CR-0001-public-precheck-link.md) | Public pre-check link + visit triage | Approved, built; amended by CR-0002 |
+| [CR-0002](docs/specs/changes/CR-0002-remote-self-survey-and-ai-photo-check.md) | Remote self-survey + AI photo check | Approved; built with the fake provider |
+| [CR-0003](docs/specs/changes/CR-0003-ui-ux-design-refresh.md) | UI/UX design refresh | Approved; slice A built |
+
+History: [`CHANGELOG.md`](CHANGELOG.md). Priorities and reasons: [`docs/product/roadmap.md`](docs/product/roadmap.md).
 
 ---
 
@@ -17,7 +61,7 @@ Built **spec-first** and set up so AI assistants (Claude Code / claude.ai) use a
 2. [How we work: spec-driven development](#2-how-we-work-spec-driven-development)
 3. [Run it locally](#3-run-it-locally)
 4. [Test locally before every deploy](#4-test-locally-before-every-deploy)
-5. [First-time production setup on thefinalleap.top (cPanel)](#5-first-time-production-setup-on-thefinalleaptop-cpanel)
+5. [Production setup on cPanel](#5-production-setup-on-cpanel)
 6. [Everyday deploy, and rollback](#6-everyday-deploy-and-rollback)
 7. [Working with Claude on a small token budget](#7-working-with-claude-on-a-small-token-budget)
 8. [graphify (optional, when the code grows)](#8-graphify-optional-when-the-code-grows)
@@ -37,31 +81,23 @@ CLAUDE.md                     Always-loaded AI rules (short on purpose)
 docs/
   STATE.md                    ← START HERE: where we are, what's next, open questions
   INDEX.md                    Which doc answers which question
-  product/                    context.md (business + evidence from 21 reports),
-                              options-evaluation.md (visit vs customer uploads, pilot plan),
-                              roadmap.md (F00–F17, quick wins first, with the "why")
-  specs/                      constitution.md (rules), templates, features/F00–F06
+  product/                    context.md, options-evaluation.md, roadmap.md
+  specs/                      constitution.md (rules), templates, features/F00–F19, changes/CR-*
+  design/design-system.md     Colours, components, rules (F19)
   architecture/               overview, data model, security checklist
-  decisions/                  ADR-0001…0005
+  decisions/                  ADR-0001…0007
   testing/test-plan.md        Manual test checklist
   prompts/consultant-prompt.md  Full prompt for other AI tools (large; not for routine use)
-app/                          PHP logic — bootstrap.php, options.php (ALL dropdowns), lib/
-public/                       Web root — index.php, health.php, .htaccess
-db/migrations/                001_init.sql (+ future 002_…)
-scripts/                      migrate.php, create_user.php (CLI only)
+app/                          PHP logic — bootstrap.php, options.php (ALL dropdowns), lib/, views/, ai/
+public/                       Web root — pages, api/, admin/, assets/ (css tokens, js, icons), .htaccess
+db/migrations/                001_init, 002_prechecks, 003_selfsurvey, 004_ai_checks
+scripts/                      migrate.php, create_user.php, ai_worker.php (CLI only)
+vendor/                       Dompdf, committed (ADR-0002); no Composer needed on the server
 storage/                      Uploads/PDFs/logs — gitignored; outside web root on production
 docker/, docker-compose.yml   Local environment (PHP 8.2 + MariaDB 10.6 + phpMyAdmin)
 .cpanel.yml                   Deploy tasks run by cPanel Git Version Control
 .github/workflows/ci.yml      Lint + migrations + user-script check on every push
 ```
-
-### Roadmap at a glance (details and reasons: `docs/product/roadmap.md`)
-| Phase | Features | Why first |
-|---|---|---|
-| 0 ✅ | F00 Foundation | Everything needs it; checks hosting limits early |
-| 1 | F01 form · F02 auto address/PIN · F03 materials checklist · F04 photos · F05 PDF + share · F06 login/list | Fixes the problems seen in all 21 reports, on the visit that already happens; no change for customers |
-| 2 | F07 status tracking · F08 customer pre-survey link · F09 photo annotation · F10 stores job card · F11 KPIs | Tracking + the "hybrid" option (customer photos before ONE right-first-time visit) |
-| 3 | F12–F17 offline, WhatsApp API, quote draft, sizing, AMC, site library | Only after Phases 1–2 prove value |
 
 ---
 
@@ -80,7 +116,7 @@ idea ──► CR (change request) ──► approved ──► spec updated ─
 | Check a feature | `/verify F01` → one PASS/FAIL line per acceptance criterion |
 | End a session | `/handoff` → updates `docs/STATE.md` → commit → `/clear` |
 | Change a dropdown value | Edit `app/options.php` only (codes stay; labels can change). Small CR if it changes meaning |
-| Change the database | New file `db/migrations/002_<what>.sql`. Never edit `001_init.sql` once applied |
+| Change the database | New file `db/migrations/005_<what>.sql`. Never edit an applied one |
 
 **Branches:** `main` = what's live. Work on `feature/F01-form` or `cr/0001-slug`, open a PR, let CI pass,
 merge, then deploy (§6). Commit messages: `F01: …` or `CR-0001: …`.
@@ -141,18 +177,52 @@ Use **fake data only** (e.g. "Test Client", 9999999999, PIN 122002).
 2. **Health:** http://localhost:8090/health.php?key=local-health-key → "All checks passed".
 3. **Feature tests:** walk the "Test" section of the spec you changed, plus the smoke list in
    `docs/testing/test-plan.md`. Use Chrome DevTools device mode (iPhone SE, 375 px).
-4. **Security spot-checks:** `/health.php` without key → 404; logged-out access to any page → login
-   (after F06); `/app/options.php` and `/storage/` not reachable (on Docker: 403/404).
+4. **Security spot-checks:** `/health.php` without key → 404; logged-out access to any page → login; `/app/options.php` and `/storage/` not reachable (on Docker: 403/404).
 5. **Push the branch** → GitHub Actions must be green → merge PR into `main`.
 
 ---
 
-## 5. First-time production setup on thefinalleap.top (cPanel)
+## 5. Production setup on cPanel
 
 > The Academy site already runs on this hosting. Use a **separate subdomain, folder and database**;
 > don't touch the Academy's folders or database.
 
-Paths below use `<cpuser>` = your cPanel username.
+There are two layouts. **Use one per server; don't mix them.**
+
+| | A. Flat zip upload | B. Git deploy (§5.1–5.4) |
+|---|---|---|
+| Document root | the app folder itself (`index.php` at top) | `<app>/public` |
+| Code protection | `.htaccess` deny rules | code is outside the web root (safer) |
+| Needs | File Manager, phpMyAdmin, Cron Jobs | SSH key and preferably Terminal |
+| Used for | `yca.thefinalleap.top` | not set up yet |
+
+### A. Flat zip upload (no Terminal needed)
+The zip holds the contents of `public/` at the top, plus `app/`, `db/`, `scripts/`, `vendor/` with
+`Require all denied`, and paths adjusted (`__DIR__ . '/../app/…'` → `__DIR__ . '/app/…'`). It is built
+into `dist/` (gitignored). **The build script is not in this repo yet.** Zip entries must carry Unix
+permissions (files 0644, folders 0755), or Apache answers 403.
+
+1. Create the subdomain with document root `yca`; run **AutoSSL**; set PHP ≥ 8.1 and the limits in §5.1.
+2. Create `yca_storage` in your home folder, **outside** the web root.
+3. Upload the zip into `yca`, extract, and check that `yca/.htaccess` exists (Show Hidden Files).
+4. Create the database and user, and **add the user to the database** with ALL PRIVILEGES.
+5. Rename `config.production.php` to `config.php` and set the db name, user, password and
+   `'storage_path' => dirname(__DIR__) . '/yca_storage'` (use `dirname(__DIR__, 2)` if `yca` is inside
+   `public_html`).
+6. **Cron Jobs**: add an every-minute job, wait, check the log for `Done:`, then delete the job:
+   ```bash
+   /usr/local/bin/php /home/<cpuser>/yca/scripts/migrate.php >> /home/<cpuser>/yca_storage/setup.log 2>&1
+   ```
+   Do the same once with `scripts/create_user.php --name="…" --email=… --role=admin`; the log shows the
+   temporary password. Then delete `setup.log`.
+7. Open `/health.php?key=<health_key from config.php>`: every line must be OK.
+8. These must return **Forbidden**: `/config.php`, `/app/bootstrap.php`, `/db/migrations/001_init.sql`,
+   `/vendor/autoload.php`. Do not enter real data until they do.
+
+**Update:** extract a newer zip over the same folder (`config.php` and storage are not in it), then run
+the migrate cron once.
+
+### B. Git deploy
 
 ### 5.1 Subdomain and PHP
 1. cPanel → **Domains** (or Subdomains) → create `inspect.thefinalleap.top` [confirm the name].
@@ -199,6 +269,7 @@ password, add the user to the database with **ALL PRIVILEGES**.
    Set `app_env => 'production'`, `base_url => 'https://inspect.thefinalleap.top'`, db `host => 'localhost'`,
    your `<cpuser>_ycab` name/user/password, `storage_path => '/home/<cpuser>/ycab/storage'`, and a long random
    `health_key` (e.g. output of `php -r "echo bin2hex(random_bytes(24));"`).
+   Also set `ai.provider => 'off'`, `precheck_notify_email`, `company_whatsapp`, `privacy_url` and `geocoder`.
 4. Database tables and first admin:
    ```bash
    cd ~/ycab && php scripts/migrate.php
@@ -211,12 +282,14 @@ password, add the user to the database with **ALL PRIVILEGES**.
    `/opt/cpanel/ea-php82/root/usr/bin/php`.)
 5. Open `https://inspect.thefinalleap.top/health.php?key=<your health_key>` → all checks green.
    Note the PHP limits shown.
-6. Open `https://inspect.thefinalleap.top` → placeholder page loads over HTTPS.
+6. Open `https://inspect.thefinalleap.top` → the login page loads over HTTPS.
 7. cPanel → **Backup** (or JetBackup): make sure daily backups include `~/ycab/storage` and the database.
 
 ---
 
 ## 6. Everyday deploy, and rollback
+
+These steps are for the Git layout (B). For the zip layout see §5 A.
 
 **Deploy** (after the PR is merged to `main` and CI is green):
 1. cPanel → Git Version Control → `ycab-inspection` → **Manage → Pull or Deploy**
@@ -225,6 +298,7 @@ password, add the user to the database with **ALL PRIVILEGES**.
 4. Run the **smoke test** in `docs/testing/test-plan.md` (health page + the changed feature).
 
 **Rollback:** on your computer `git revert <bad-commit>` → push → merge → deploy again.
+If the AI check is on, add a cron every 3 minutes: `php <app>/scripts/ai_worker.php`.
 (Migrations don't roll back automatically. If one must be undone, write a new `00N_revert_….sql`.)
 
 **Note:** `.cpanel.yml` copies files but does not delete removed ones. If a PR deletes or renames a
@@ -302,11 +376,13 @@ Inspection data is personal data of high-net-worth customers (addresses, phone n
 
 | Symptom | Fix |
 |---|---|
-| "Missing config.php" | `cp config.sample.php config.php` and edit (§3 / §5.4) |
+| "Missing config.php" | `cp config.sample.php config.php` and edit (§3 / §5) |
 | Health: Database connection FAIL | Wrong db host/name/user/pass. On cPanel host is usually `localhost`, names have the `<cpuser>_` prefix |
 | Health: Migrations applied FAIL | Run `php scripts/migrate.php` |
-| Health: Storage writable FAIL | `mkdir -p ~/ycab/storage/{photos,pdf,logs} && chmod 750 ~/ycab/storage` |
-| 500 error after deploy | cPanel → Errors, or `~/ycab/storage/logs/php-error.log`; check PHP version ≥ 8.1 |
+| Health: Storage writable FAIL | Check `storage_path` in `config.php` is a real folder, not a placeholder, and is writable |
+| 403 "unable to read htaccess file" | Folders must be 755 and files 644 |
+| 500 on login, login page itself loads | Database settings in `config.php` are wrong; open the health page |
+| 500 error otherwise | cPanel → Errors, or `<storage_path>/logs/php-error.log`; check PHP version ≥ 8.1 |
 | Deploy button greyed out | The repo has uncommitted changes on the server, or `.cpanel.yml` is missing. Never edit files in `~/repositories/…` by hand |
 | `Permission denied (publickey)` on clone | Deploy key not added on GitHub, or `~/.ssh/config` doesn't point to it (§5.3) |
 | Uploads fail on production only | Raise limits in MultiPHP INI Editor (§5.1); compare with the health page |
