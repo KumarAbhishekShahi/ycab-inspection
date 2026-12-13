@@ -1,0 +1,8 @@
+#!/bin/sh
+# Enforces GIT-02: "Fxx: summary", "CR-NNNN: summary", "fix: …", "docs: …", "chore: …", "test: …"
+first=$(head -n1 "$1")
+echo "$first" | grep -Eq '^(F[0-9]{2}|CR-[0-9]{4}|fix|docs|chore|test|release|Merge|Revert)[: ]' || {
+  echo "✗ Commit message must start with Fxx:, CR-NNNN:, fix:, docs:, chore:, test: (GIT-02)"; exit 1; }
+echo "$first" | grep -q "Changes to be committed" && { echo "✗ Don't paste git status as the message (GIT-02)"; exit 1; }
+[ ${#first} -le 72 ] || { echo "✗ First line > 72 characters"; exit 1; }
+exit 0

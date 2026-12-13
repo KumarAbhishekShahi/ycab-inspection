@@ -63,6 +63,7 @@ History: [`CHANGELOG.md`](CHANGELOG.md). Priorities and reasons: [`docs/product/
 4. [Test locally before every deploy](#4-test-locally-before-every-deploy)
 5. [Production setup on cPanel](#5-production-setup-on-cpanel)
 6. [Everyday deploy, and rollback](#6-everyday-deploy-and-rollback)
+6a. [AI-SDLC: roles, rules, tests, compliance](#6a-ai-sdlc-roles-rules-tests-compliance)
 7. [Working with Claude on a small token budget](#7-working-with-claude-on-a-small-token-budget)
 8. [graphify (optional, when the code grows)](#8-graphify-optional-when-the-code-grows)
 9. [Data privacy rules](#9-data-privacy-rules)
@@ -305,6 +306,31 @@ If the AI check is on, add a cron every 3 minutes: `php <app>/scripts/ai_worker.
 file in `public/`, delete the old copy from `~/ycab/public/` with cPanel File Manager.
 
 ---
+
+## 6a. AI-SDLC: roles, rules, tests, compliance
+
+Full picture: [`docs/ai-sdlc.md`](docs/ai-sdlc.md). In short:
+
+| Step | Command | Role (agent) |
+|---|---|---|
+| Write CR / spec | `/cr …`, `/spec Fxx` | product-owner (you approve) |
+| Design tests | `/tests Fxx` | qa-engineer |
+| Build | `/feature Fxx` | ycab-engineer |
+| Run tests | `/tests Fxx run` + `php tests/run.php` | qa-engineer (you run manual cases) |
+| Review | `/review` | code-reviewer + **control-owner** (GO / NO-GO) |
+| Release | `/release` | release-manager (you deploy) |
+| Monthly | `/audit` | control-owner |
+
+- **Rules** with IDs: `docs/rules/` (PHP, security, DPDP privacy, UI/UX, testing, git/release, AI use,
+  India compliance). **Compliance records**: `docs/compliance/` (controls, risks, incident response, licences, reviews).
+- **Tests**: one file per feature in `docs/testing/features/`, coverage in `docs/testing/traceability.md`,
+  automated unit tests in `tests/unit/` (`php tests/run.php`, also in CI).
+- **Install the git hooks once per clone** (block secrets/PDFs/bad commit messages):
+  ```bash
+  git config core.hooksPath scripts/hooks
+  ```
+- **GitHub settings (once):** Settings → Branches → protect `main`: require PR, require status checks
+  (CI), require review from code owners.
 
 ## 7. Working with Claude on a small token budget
 

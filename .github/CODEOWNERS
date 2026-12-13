@@ -1,0 +1,5 @@
+# Every change needs the owner's review (GitHub branch protection: require review from code owners)
+*                       @KumarAbhishekShahi
+/docs/rules/            @KumarAbhishekShahi
+/docs/compliance/       @KumarAbhishekShahi
+/db/migrations/         @KumarAbhishekShahi

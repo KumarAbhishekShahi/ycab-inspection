@@ -15,6 +15,10 @@
 | Security checklist                              | `docs/architecture/security.md`               | S    |
 | Past decisions                                  | `docs/decisions/ADR-*.md` (titles below)      | XS   |
 | Manual test checklist                           | `docs/testing/test-plan.md`                   | S    |
+| Test cases of a feature / coverage matrix       | `docs/testing/features/Fxx-tests.md`, `traceability.md` | S |
+| Rules (coding, security, privacy, UX, testing, git, AI, compliance) | `docs/rules/README.md` → one rule file | S |
+| Lifecycle, roles, gates, Definition of Done     | `docs/ai-sdlc.md`                             | S    |
+| Controls, risks, incidents, licences            | `docs/compliance/*.md`                        | S    |
 | Full consultant prompt (for other AI tools)     | `docs/prompts/consultant-prompt.md`           | L — only if asked |
 
 ## Decisions

@@ -34,6 +34,9 @@ jobs:
       - name: PHP syntax check
         run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
 
+      - name: Unit tests (TST-04)
+        run: php tests/run.php
+
       - name: Migrations apply cleanly (twice = idempotent)
         run: |
           sed -e "s/'host' => 'db'/'host' => '127.0.0.1'/" config.sample.php > config.php
@@ -42,3 +45,24 @@ jobs:
 
       - name: Create user works
         run: php scripts/create_user.php --name="CI Admin" --email=ci@example.com --role=admin
+
+  secrets:
+    # SEC-07 / GIT-03: fail the build if a secret is committed (control C-05)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  blocked-files:
+    # PRV-09 / GIT-03: customer data and secret files must never be tracked
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No secrets/customer files tracked
+        run: |
+          bad=$(git ls-files | grep -Ei '(^|/)(config\.php|\.env|secret[^/]*)$|\.pdf$|dump.*\.sql$' || true)
+          if [ -n "$bad" ]; then echo "Tracked files not allowed:"; echo "$bad"; exit 1; fi

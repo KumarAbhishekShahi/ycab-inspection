@@ -2,6 +2,14 @@
 
 Format: `YYYY-MM-DD — ID: summary`. Newest first.
 
+## 2026-12-13 — AI-SDLC: roles, rules, tests, compliance
+- Agents: product-owner, ux-designer, qa-engineer, code-reviewer, control-owner, release-manager;
+  commands `/tests`, `/review`, `/release`, `/audit`.
+- `docs/rules/` (PHP, SEC, PRV/DPDP, UX, TST, GIT/REL, AI, CMP); `docs/ai-sdlc.md` (lifecycle, RACI, DoR/DoD).
+- `docs/compliance/` controls & risk registers, incident response, licences, reviews.
+- Testing: template, traceability matrix, F01 test cases, `tests/run.php` + 11 unit tests (CI).
+- GitHub: PR/issue templates, CODEOWNERS; CI unit tests, gitleaks, blocked-files check; git hooks.
+
 ## 2026-12-13 — F07: status tracking with history
 - New "Stage & history" page: move a job through the stages with date, note or close reason; timeline.
 - Lead and Visit Scheduled behave like Draft; a new report version no longer moves a later stage back.

@@ -10,6 +10,7 @@ Last updated: 2026-12-13
 - F19 slice A committed. Pending: Lighthouse, real phone.
 - F07 built, 32 HTTP checks on Docker pass, NOT committed. Not checked by eye or on a phone.
 ## Next up
+0. AI-SDLC set up (agents, rules, tests, compliance). Run `git config core.hooksPath scripts/hooks`; then `/tests` for F02–F08, F18, F19 (traceability.md). CI `blocked-files` + gitleaks will FAIL until `secret.txt` is rotated + removed (R-01).
 1. ★ Uncommitted port-replace edits in `vendor/dompdf/` (8080→8090 suspected): restore before committing. Then commit, push. On deploy run `scripts/migrate.php` first (002–005); cron `scripts/ai_worker.php` every 3 min.
 2. ★ `secret.txt` is in 3a8f967, already on origin/main: change any secrets in it, then remove it.
 3. Bug: `csrf_check()` returns 419, which Apache sends as 500 (still rejected). Use 403.

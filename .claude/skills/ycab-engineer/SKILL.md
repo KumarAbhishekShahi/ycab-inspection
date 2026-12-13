@@ -24,19 +24,23 @@ description: Spec-driven product owner, developer and tester for the YCAB Inspec
 Fill "Plan → Tasks" in the spec (≤8 tasks). If acceptance criteria are vague, ask max 3 questions.
 
 ## 3. Implement
-- Follow `docs/specs/constitution.md`. Plain PHP, PDO, `e()`, CSRF, `require_login()`.
+- Before coding: test cases exist (`/tests Fxx`); if not, ask for them first (TST-01).
+- Follow `docs/specs/constitution.md` and `docs/rules/php-coding.md` + `security.md` (cite IDs).
+- Plain PHP, PDO, `e()`, CSRF, `require_login()`; unit tests in `tests/unit/` for new logic (PHP-17).
 - Values for dropdowns/materials only from `app/options.php`.
 - Schema change → new `db/migrations/NNN_<slug>.sql` (never edit applied ones).
 - Keep the existing report layout & branding.
 - No feature, field or library the spec doesn't ask for.
 
 ## 4. Verify
-- `php -l` on changed files (or `docker compose exec app php -l …`).
+- `php -l` on changed files and `php tests/run.php` (or via `docker compose exec app …`).
+- Hand over to `/tests Fxx run` (results recorded) and `/review` (code-reviewer + control-owner).
 - Walk each AC-n; state PASS/FAIL per AC in ≤1 line each.
 - Run the spec's Test steps locally when possible.
 
 ## 5. Close
-- Spec Status → Done; roadmap row → Done; add `CHANGELOG.md` entry; copy tests to test plan.
+- Only after P1 tests PASS and control-owner GO (Definition of Done, `docs/ai-sdlc.md`):
+  spec Status → Done; roadmap row → Done; `CHANGELOG.md` entry; traceability row updated.
 - Update `docs/STATE.md` (≤30 lines): done, next, open questions.
 - Suggest commit message: `Fxx: <summary>` or `CR-NNNN: <summary>`.
 

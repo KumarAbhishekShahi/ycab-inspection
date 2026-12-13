@@ -29,9 +29,17 @@ spec → plan (inside spec) → tasks (inside spec) → implement → verify →
 - DB changes ONLY via a new numbered file in `db/migrations/`; never edit an applied one.
 - Must run on shared hosting: no shell_exec, no long jobs, respect upload limits.
 
+## Roles, rules, lifecycle (details: `docs/ai-sdlc.md`)
+- Agents in `.claude/agents/`: product-owner · ux-designer · qa-engineer · code-reviewer ·
+  control-owner (compliance gate, GO/NO-GO) · release-manager. Developer = `ycab-engineer` skill.
+- Rules with IDs in `docs/rules/` (PHP, SEC, PRV, UX, TST, GIT/REL, AI, CMP) — read only the relevant file.
+- Done = ACs pass + `docs/testing/features/Fxx-tests.md` results + `php tests/run.php` green +
+  `/review` no Blocker + control-owner GO.
+
 ## Commands
 `/spec Fxx [Fyy]` write spec(s) from the roadmap · `/feature Fxx` build a feature · `/cr <idea>` draft a change request · `/verify Fxx` test against
-acceptance criteria · `/handoff` update STATE.md before ending the session.
+acceptance criteria · `/tests Fxx [run]` design/run test cases · `/review` code + compliance review ·
+`/release` release gate & notes · `/audit` monthly compliance audit · `/handoff` update STATE.md.
 
 ## Local run
 `docker compose up -d` → http://localhost:8090 · health: /health.php?key=local-health-key
