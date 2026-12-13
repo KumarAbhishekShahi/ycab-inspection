@@ -81,3 +81,4 @@ iPhone SE (375 px).
 - [ ] Two units: tabs switch, −/+ works, both saved; an error in unit 2 opens that tab. Photos still upload.
 - [ ] `/styleguide.php` as engineer → 403.
 - [ ] Lighthouse (mobile) on list and inspection form: Performance ≥90, Accessibility ≥95, Best Practices ≥95.
+- [ ] Health: storage in a sibling folder sharing the web folder's name prefix (web `yca`, storage `yca_storage`) shows "Storage outside web root" OK.

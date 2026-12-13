@@ -41,7 +41,7 @@ try {
 
 $storage = (string) config('storage_path');
 $add('Storage writable', is_dir($storage) && is_writable($storage), $storage);
-$add('Storage outside web root', !str_starts_with(realpath($storage) ?: $storage, realpath(__DIR__) ?: __DIR__));
+$add('Storage outside web root', !str_starts_with((realpath($storage) ?: $storage) . '/', (realpath(__DIR__) ?: __DIR__) . '/'));
 $add('HTTPS', is_https() || config('app_env') !== 'production', is_https() ? 'on' : 'off');
 $add('display_errors off in production', config('app_env') !== 'production' || !ini_get('display_errors'));
 
