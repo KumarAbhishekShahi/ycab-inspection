@@ -30,7 +30,7 @@ spec → plan (inside spec) → tasks (inside spec) → implement → verify →
 - Must run on shared hosting: no shell_exec, no long jobs, respect upload limits.
 
 ## Commands
-`/feature Fxx` build a feature · `/cr <idea>` draft a change request · `/verify Fxx` test against
+`/spec Fxx [Fyy]` write spec(s) from the roadmap · `/feature Fxx` build a feature · `/cr <idea>` draft a change request · `/verify Fxx` test against
 acceptance criteria · `/handoff` update STATE.md before ending the session.
 
 ## Local run
